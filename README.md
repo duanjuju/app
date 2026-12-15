@@ -13,11 +13,11 @@ WLai 是一个本地优先的 AI 视频导演工作台。可以从剧本生成�
 
 | 系统 | GitHub 源站 | CDN 加速 |
 | --- | --- | --- |
-| Windows x64 | [下载](https://github.com/duanjuju/WLaiRelease/releases/download/v0.1.4/WLai-win-x64-v0.1.4.exe) | [下载](https://ghproxy.net/https://github.com/duanjuju/WLaiRelease/releases/download/v0.1.4/WLai-win-x64-v0.1.4.exe) |
-| macOS Apple Silicon（M 系列） | [下载](https://github.com/duanjuju/WLaiRelease/releases/download/v0.1.4/WLai-mac-arm64-v0.1.4.dmg) | [下载](https://ghproxy.net/https://github.com/duanjuju/WLaiRelease/releases/download/v0.1.4/WLai-mac-arm64-v0.1.4.dmg) |
-| macOS Intel | [下载](https://github.com/duanjuju/WLaiRelease/releases/download/v0.1.4/WLai-mac-x64-v0.1.4.dmg) | [下载](https://ghproxy.net/https://github.com/duanjuju/WLaiRelease/releases/download/v0.1.4/WLai-mac-x64-v0.1.4.dmg) |
+| Windows x64 | [下载](https://github.com/duanjuju/app/releases/download/v0.1.4/WLai-win-x64-v0.1.4.exe) | [下载](https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v0.1.4/WLai-win-x64-v0.1.4.exe) |
+| macOS Apple Silicon（M 系列） | [下载](https://github.com/duanjuju/app/releases/download/v0.1.4/WLai-mac-arm64-v0.1.4.dmg) | [下载](https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v0.1.4/WLai-mac-arm64-v0.1.4.dmg) |
+| macOS Intel | [下载](https://github.com/duanjuju/app/releases/download/v0.1.4/WLai-mac-x64-v0.1.4.dmg) | [下载](https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v0.1.4/WLai-mac-x64-v0.1.4.dmg) |
 
-升级时请先退出 WLai，再下载对应系统的安装包并按提示安装。每个安装包的 SHA-256 校验值可在 [GitHub Release](https://github.com/duanjuju/WLaiRelease/releases/tag/v0.1.4) 查看。
+升级时请先退出 WLai，再下载对应系统的安装包并按提示安装。每个安装包的 SHA-256 校验值可在 [GitHub Release](https://github.com/duanjuju/app/releases/tag/v0.1.4) 查看。
 
 发布新版本时，更新 `index.html` 中的版本号、三个平台的实际文件名及 GitHub/CDN 下载链接，并同步本页；官网地址和二维码指向固定 Pages 主页，不随版本变化。CDN 加速是第三方服务，不保证持续可用，失效时使用 GitHub 源站链接。
 
