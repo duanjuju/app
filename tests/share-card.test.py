@@ -44,7 +44,7 @@ assert len(page.matching('a', href=card_path, download='WLai-share-card.png')) =
 assert (root / card_path).read_bytes().startswith(b'\x89PNG\r\n\x1a\n')
 
 assert page.version.startswith('v')
-release_base = f'https://github.com/duanjuju/WLaiRelease/releases/download/{page.version}/'
+release_base = f'https://github.com/duanjuju/app/releases/download/{page.version}/'
 readme = (root / 'README.md').read_text(encoding='utf-8')
 for platform, extension in (
     ('win-x64', 'exe'),

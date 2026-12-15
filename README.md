@@ -45,4 +45,4 @@ WLai 不把项目素材上传到自己的服务器。使用在线模型生成时
 
 ## 反馈
 
-请在本仓库的 [Issues](https://github.com/duanjuju/WLaiRelease/issues) 提交问题，并写明系统版本、WLai 版本和复现步骤。不要在 Issue 中贴账号、API Key 或 Cookie。
+请在本仓库的 [Issues](https://github.com/duanjuju/app/issues) 提交问题，并写明系统版本、WLai 版本和复现步骤。不要在 Issue 中贴账号、API Key 或 Cookie。
