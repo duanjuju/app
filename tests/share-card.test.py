@@ -33,7 +33,7 @@ root = Path(__file__).resolve().parents[1]
 page = ReleasePage()
 page.feed((root / 'index.html').read_text(encoding='utf-8'))
 
-site_url = 'https://duanjuju.github.io/WLaiRelease/'
+site_url = 'https://duanjuju.github.io/app/'
 card_path = 'assets/wlai-share-card.png'
 assert len(page.matching('link', rel='canonical', href=site_url)) == 1
 assert len(page.matching('meta', property='og:url', content=site_url)) == 1
