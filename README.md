@@ -6,8 +6,8 @@ WLai 是一个本地优先的 AI 视频导演工作台。可以从剧本生成�
 
 这个仓库提供**安装包下载**和**产品主页**。
 
-- [WLai 官网](https://duanjuju.github.io/WLaiRelease/)
-- [下载 v0.1.4](https://duanjuju.github.io/WLaiRelease/#download) · [更新日志](WLai-v0.1.4-changelog.md) · [分享二维码卡片](https://duanjuju.github.io/WLaiRelease/assets/wlai-share-card.png)
+- [WLai 官网](https://duanjuju.github.io/app/)
+- [下载 v0.1.4](https://duanjuju.github.io/app/#download) · [更新日志](WLai-v0.1.4-changelog.md) · [分享二维码卡片](https://duanjuju.github.io/app/assets/wlai-share-card.png)
 
 ## 下载
 
