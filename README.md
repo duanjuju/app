@@ -1,10 +1,10 @@
 # WLai · AI 视频导演工作台
 
-**一份剧本，拆出整场分镜。**
+**从剧本分镜到配乐，在一张画布上完成。**
 
-让画布助手从剧本中提取人物、场景和关键道具，批量创建分镜并关联参考图。想换个拍法，保留原片再生成一版，放在一起选。
+选出这次要拍的集数或场次，让画布助手整理人物造型、场景和道具，给每个镜头配上参考图。画面出来后，直接对着视频试听旁白和配乐。
 
-[观看 3 分 31 秒实机演示](https://duanjuju.github.io/app/#demo) · [v0.1.8 新功能](WLai-v0.1.8-changelog.md) · [官网下载](https://duanjuju.github.io/app/#download) · [分享二维码卡片](https://duanjuju.github.io/app/assets/wlai-share-card.png)
+[观看 3 分 31 秒实机演示](https://duanjuju.github.io/app/#demo) · [v1.0.0 新功能](WLai-v1.0.0-changelog.md) · [官网下载](https://duanjuju.github.io/app/#download) · [分享二维码卡片](https://duanjuju.github.io/app/assets/wlai-share-card.png)
 
 [![点击观看 WLai 从剧本到视频的实机演示](assets/wlai-v0.1.7.jpg)](https://duanjuju.github.io/app/#demo)
 
@@ -15,23 +15,25 @@
 - **多版并排对比**。编辑或重新生成时保留旧版本，等待生成时可切换到其他项目继续工作。
 - **按镜号集中下载**。在画布助手里输入「批量下载视频」，选择文件夹保存本页已生成的视频。
 
-## v0.1.8 新增审片、消除字幕和声音克隆
+## v1.0.0 新增与优化
 
-- **按集审片**。导入剧本和多集视频，在本机识别字幕、听写人声，点击差异回看原片。也可以使用在线模型结合上下集校对台词。
-- **消除字幕**。在视频卡片上处理画面中的字幕，新旧视频并排保留，方便对比。
-- **本地声音克隆**。拖入获授权的单人录音，输入台词生成配音，试听后可以直接拖到文件夹保存。
+- **按场整理剧本**。从剧本附件提取资产后，可生成 Word 整理稿。每场的角色、场景和道具列在一起，原有动作和台词保留，接着就能拆分镜。
+- **分集制作**。可以只选第 3 集和第 8 集，也能按电影场次做分镜。多集任务会先保存已完成的稿件，再补齐缺失部分。
+- **带货视频卡**。把口播和商品图放进同一张卡，搭配人物三视图、场景和声音，复核台词与动作后生成视频。
+- **画布音乐工作台**。为同一段画面试听不同配乐，沿波形裁剪录音，按画布顺序合并音频。人声可在本机转写，逐句回听、改字并复制为 SRT 字幕。
+- **分场对话与创作预设**。在悬浮助手里按场次继续讨论，查看执行进度。常用画幅、时长等参数可以按模型保存。
 
-## 下载 WLai v0.1.8
+## 下载 WLai v1.0.0
 
 | 系统 | GitHub 源站 | CDN 加速 |
 | --- | --- | --- |
-| Windows x64 | [EXE](https://github.com/duanjuju/app/releases/download/v0.1.8/WLai-win-x64-v0.1.8.exe) · [ZIP](https://github.com/duanjuju/app/releases/download/v0.1.8/WLai-win-x64-v0.1.8.zip) | [EXE](https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v0.1.8/WLai-win-x64-v0.1.8.exe) · [ZIP](https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v0.1.8/WLai-win-x64-v0.1.8.zip) |
-| macOS Apple Silicon（M 系列） | [DMG](https://github.com/duanjuju/app/releases/download/v0.1.8/WLai-mac-arm64-v0.1.8.dmg) · [ZIP](https://github.com/duanjuju/app/releases/download/v0.1.8/WLai-mac-arm64-v0.1.8.zip) | [DMG](https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v0.1.8/WLai-mac-arm64-v0.1.8.dmg) · [ZIP](https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v0.1.8/WLai-mac-arm64-v0.1.8.zip) |
-| macOS Intel | [DMG](https://github.com/duanjuju/app/releases/download/v0.1.8/WLai-mac-x64-v0.1.8.dmg) · [ZIP](https://github.com/duanjuju/app/releases/download/v0.1.8/WLai-mac-x64-v0.1.8.zip) | [DMG](https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v0.1.8/WLai-mac-x64-v0.1.8.dmg) · [ZIP](https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v0.1.8/WLai-mac-x64-v0.1.8.zip) |
+| Windows x64 | [EXE](https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-win-x64-v1.0.0.exe) · [ZIP](https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-win-x64-v1.0.0.zip) | [EXE](https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-win-x64-v1.0.0.exe) · [ZIP](https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-win-x64-v1.0.0.zip) |
+| macOS Apple Silicon（M 系列） | [DMG](https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-arm64-v1.0.0.dmg) · [ZIP](https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-arm64-v1.0.0.zip) | [DMG](https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-arm64-v1.0.0.dmg) · [ZIP](https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-arm64-v1.0.0.zip) |
+| macOS Intel | [DMG](https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-x64-v1.0.0.dmg) · [ZIP](https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-x64-v1.0.0.zip) | [DMG](https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-x64-v1.0.0.dmg) · [ZIP](https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-x64-v1.0.0.zip) |
 
 升级时请先退出 WLai，再下载对应系统的安装包并按提示安装。
 
-[版本说明](https://github.com/duanjuju/app/releases/tag/v0.1.8) · [SHA-256 校验清单](https://github.com/duanjuju/app/releases/download/v0.1.8/SHA256SUMS.txt) · [MD5 校验清单](https://github.com/duanjuju/app/releases/download/v0.1.8/MD5SUMS.txt)
+[版本说明](https://github.com/duanjuju/app/releases/tag/v1.0.0) · [SHA-256 校验清单](https://github.com/duanjuju/app/releases/download/v1.0.0/SHA256SUMS.txt) · [MD5 校验清单](https://github.com/duanjuju/app/releases/download/v1.0.0/MD5SUMS.txt)
 
 CDN 加速由第三方 ghproxy.net 提供，也可直接使用 GitHub 源站。
 

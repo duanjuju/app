@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WLai｜AI 视频导演工作台</title>
-<meta name="description" content="从剧本批量生成分镜，制作配音，按集核对视频字幕和人声。观看 WLai 实机演示，下载 Windows 和 macOS 版。">
+<meta name="description" content="用 WLai 按场整理剧本、按集生成分镜，关联角色造型和道具，对着画面试听配乐。支持带货视频、音频剪辑与字幕校对。下载 Windows 和 macOS 版。">
 <meta name="theme-color" content="#0b0c15">
 <link rel="canonical" href="https://duanjuju.github.io/app/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="WLai｜AI 视频导演工作台">
-<meta property="og:description" content="一张画布，逐镜创作。看 3 分 31 秒实机演示，从长剧本提取素材到整场分镜、视频生成。">
+<meta property="og:description" content="从剧本分镜到配乐，在一张画布上完成。按集选镜头，跨场复用角色造型，对着画面挑配乐。">
 <meta property="og:url" content="https://duanjuju.github.io/app/">
 <meta property="og:image" content="https://duanjuju.github.io/app/assets/wlai-share-card.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,9 +26,9 @@
 <main id="top">
   <section class="hero wrap">
     <div class="hero-copy">
-      <p class="eyebrow"><span class="version">v0.1.8</span> AI 视频导演工作台</p>
-      <h1>一份剧本，<br><span>拆出整场分镜</span></h1>
-      <p class="lede">在一张画布上给角色定妆、给分镜配图。想换个拍法？保留原片，再生成一版，放在一起选。</p>
+      <p class="eyebrow"><span class="version">v1.0.0</span> AI 视频导演工作台</p>
+      <h1>一张画布，<br><span>从分镜到配乐</span></h1>
+      <p class="lede">选出今天要拍的几集，给每个镜头配上角色造型和场景。画面出来后，直接对着视频试听旁白和配乐。</p>
       <div class="hero-actions">
         <a class="btn" href="#download"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载 WLai</a>
         <a class="more" href="#workflow">探索新功能 ↓</a>
@@ -50,20 +50,20 @@
     </figure>
   </section>
   <section class="wrap workflow" id="workflow">
-    <p class="eyebrow">v0.1.8 新功能</p>
-    <h2>按集核对字幕和人声</h2>
-    <p>导入剧本和多集视频，在本机识别字幕、听写人声。点击有差异的台词，就能跳到原片对应位置。</p>
-    <p>还可以在视频卡片上消除字幕，保留原片做对比，或用获授权的录音在本地克隆声音、生成配音。<a href="https://github.com/duanjuju/app/releases/tag/v0.1.8">查看本版全部更新</a></p>
+    <p class="eyebrow">v1.0.0 新增与优化</p>
+    <h2>今天只拍第 3 集和第 8 集？</h2>
+    <p>上传剧本，提取人物、场景和道具。助手可以按场整理成 Word 文档，保留原有动作和台词。选中这两集，就能接着做分镜。</p>
+    <p>拍带货短片，可以把口播、商品图和人物放进同一张卡。想听听哪首配乐更合适，打开音乐工作台，跟着画面切换试听。<a href="https://github.com/duanjuju/app/releases/tag/v1.0.0">查看本版全部更新</a></p>
     <div class="grid">
       <article class="feature" id="assets">
         <a class="capture" href="assets/wlai-role.jpg"><img src="assets/wlai-role.jpg" alt="画布上同一角色的正面特写和多角度定妆图" width="960" height="384" loading="lazy"></a>
-        <h3>同一角色，跨场复用</h3>
-        <p>长剧本可以分批提取人物、场景和关键道具。定好角色造型后，后面的戏继续用同一套参考图。</p>
+        <h3>同一角色，分清不同造型</h3>
+        <p>同一个人有多个称呼，换场还要换装。关联素材时会核对别名和造型，编辑提示词时悬停就能查看参考图。</p>
       </article>
       <article class="feature" id="storyboard">
         <a class="capture" href="assets/wlai-links.jpg"><img src="assets/wlai-links.jpg" alt="多个视频分镜与对应的参考素材相连" width="960" height="384" loading="lazy"></a>
         <h3>整场建卡，批量配图</h3>
-        <p>在画布助手中预览分镜、逐镜调整提示词。用「批量分镜」创建镜头，再点「链接资产」，为整场镜头匹配参考图。</p>
+        <p>按集或按场排好分镜稿，点「批量分镜」横向展开镜头，再点「链接资产」匹配参考图。已有连线会保留。</p>
       </article>
       <article class="feature" id="versions">
         <a class="capture" href="assets/wlai-shot.jpg"><img src="assets/wlai-shot.jpg" alt="在视频节点旁预览生成的竖屏镜头" width="960" height="384" loading="lazy"></a>
@@ -73,6 +73,8 @@
     </div>
     <details id="changelog">
       <summary>更多创作工具</summary>
+      <p><strong>声音剪辑</strong>　沿波形分割录音、试听和导出片段，或按画布顺序合并多段音频。人声可在本机转写，逐句回听和改字。</p>
+      <p><strong>字幕审片</strong>　按集核对剧本和视频，在「全部字幕」里对照原文，点击台词跳回对应画面。</p>
       <p><strong>组合技能</strong>　用 <code>@</code> 选择技能，用 <code>/</code> 引用当前页面的资产，在一次对话里按顺序完成多步创作。</p>
       <p><strong>并行创作</strong>　切换项目后，已开始的画布生成任务可以继续。等视频时，先去准备另一场戏。</p>
       <p><strong>画面控制</strong>　Gemini 和 Banana 生图可按型号选择画幅、分辨率和思考强度。视频也可以在本地生成灰度深度视频。</p>
@@ -80,43 +82,43 @@
   </section>
   <div class="wrap">
   <section id="download">
-    <h2>下载 WLai <span id="ver">v0.1.8</span></h2>
+    <h2>下载 WLai <span id="ver">v1.0.0</span></h2>
     <div class="grid">
       <article class="card dl" data-os="win">
-        <h3>Windows x64</h3><p><code>WLai-win-x64-v0.1.8.exe</code></p>
+        <h3>Windows x64</h3><p><code>WLai-win-x64-v1.0.0.exe</code></p>
         <div class="download-links">
-          <a href="https://github.com/duanjuju/app/releases/download/v0.1.8/WLai-win-x64-v0.1.8.exe" aria-label="GitHub 源站 Windows x64 安装包">GitHub 源站</a>
-          <a href="https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v0.1.8/WLai-win-x64-v0.1.8.exe" aria-label="CDN 加速下载 Windows x64 安装包">CDN 加速</a>
+          <a href="https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-win-x64-v1.0.0.exe" aria-label="GitHub 源站 Windows x64 安装包">GitHub 源站</a>
+          <a href="https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-win-x64-v1.0.0.exe" aria-label="CDN 加速下载 Windows x64 安装包">CDN 加速</a>
         </div>
         <div class="download-links">
-          <a href="https://github.com/duanjuju/app/releases/download/v0.1.8/WLai-win-x64-v0.1.8.zip" aria-label="GitHub 源站 Windows x64 ZIP 压缩包">ZIP 源站</a>
-          <a href="https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v0.1.8/WLai-win-x64-v0.1.8.zip" aria-label="CDN 加速下载 Windows x64 ZIP 压缩包">ZIP 加速</a>
+          <a href="https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-win-x64-v1.0.0.zip" aria-label="GitHub 源站 Windows x64 ZIP 压缩包">ZIP 源站</a>
+          <a href="https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-win-x64-v1.0.0.zip" aria-label="CDN 加速下载 Windows x64 ZIP 压缩包">ZIP 加速</a>
         </div>
       </article>
       <article class="card dl" data-os="mac-arm">
-        <h3>macOS Apple Silicon</h3><p><code>WLai-mac-arm64-v0.1.8.dmg</code></p>
+        <h3>macOS Apple Silicon</h3><p><code>WLai-mac-arm64-v1.0.0.dmg</code></p>
         <div class="download-links">
-          <a href="https://github.com/duanjuju/app/releases/download/v0.1.8/WLai-mac-arm64-v0.1.8.dmg" aria-label="GitHub 源站 macOS Apple Silicon 安装包">GitHub 源站</a>
-          <a href="https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v0.1.8/WLai-mac-arm64-v0.1.8.dmg" aria-label="CDN 加速下载 macOS Apple Silicon 安装包">CDN 加速</a>
+          <a href="https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-arm64-v1.0.0.dmg" aria-label="GitHub 源站 macOS Apple Silicon 安装包">GitHub 源站</a>
+          <a href="https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-arm64-v1.0.0.dmg" aria-label="CDN 加速下载 macOS Apple Silicon 安装包">CDN 加速</a>
         </div>
         <div class="download-links">
-          <a href="https://github.com/duanjuju/app/releases/download/v0.1.8/WLai-mac-arm64-v0.1.8.zip" aria-label="GitHub 源站 macOS Apple Silicon ZIP 压缩包">ZIP 源站</a>
-          <a href="https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v0.1.8/WLai-mac-arm64-v0.1.8.zip" aria-label="CDN 加速下载 macOS Apple Silicon ZIP 压缩包">ZIP 加速</a>
+          <a href="https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-arm64-v1.0.0.zip" aria-label="GitHub 源站 macOS Apple Silicon ZIP 压缩包">ZIP 源站</a>
+          <a href="https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-arm64-v1.0.0.zip" aria-label="CDN 加速下载 macOS Apple Silicon ZIP 压缩包">ZIP 加速</a>
         </div>
       </article>
       <article class="card dl" data-os="mac-x64">
-        <h3>macOS Intel</h3><p><code>WLai-mac-x64-v0.1.8.dmg</code></p>
+        <h3>macOS Intel</h3><p><code>WLai-mac-x64-v1.0.0.dmg</code></p>
         <div class="download-links">
-          <a href="https://github.com/duanjuju/app/releases/download/v0.1.8/WLai-mac-x64-v0.1.8.dmg" aria-label="GitHub 源站 macOS Intel 安装包">GitHub 源站</a>
-          <a href="https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v0.1.8/WLai-mac-x64-v0.1.8.dmg" aria-label="CDN 加速下载 macOS Intel 安装包">CDN 加速</a>
+          <a href="https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-x64-v1.0.0.dmg" aria-label="GitHub 源站 macOS Intel 安装包">GitHub 源站</a>
+          <a href="https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-x64-v1.0.0.dmg" aria-label="CDN 加速下载 macOS Intel 安装包">CDN 加速</a>
         </div>
         <div class="download-links">
-          <a href="https://github.com/duanjuju/app/releases/download/v0.1.8/WLai-mac-x64-v0.1.8.zip" aria-label="GitHub 源站 macOS Intel ZIP 压缩包">ZIP 源站</a>
-          <a href="https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v0.1.8/WLai-mac-x64-v0.1.8.zip" aria-label="CDN 加速下载 macOS Intel ZIP 压缩包">ZIP 加速</a>
+          <a href="https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-x64-v1.0.0.zip" aria-label="GitHub 源站 macOS Intel ZIP 压缩包">ZIP 源站</a>
+          <a href="https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-x64-v1.0.0.zip" aria-label="CDN 加速下载 macOS Intel ZIP 压缩包">ZIP 加速</a>
         </div>
       </article>
     </div>
-    <p class="note">CDN 加速由 ghproxy.net 提供，下载遇到问题时可切换到 GitHub 源站。<a href="https://github.com/duanjuju/app/releases/download/v0.1.8/SHA256SUMS.txt">SHA-256 校验值</a> · <a href="https://github.com/duanjuju/app/releases/download/v0.1.8/MD5SUMS.txt">MD5 校验值</a> · <a href="https://github.com/duanjuju/app/releases">全部版本</a> · <a href="#share-card">分享 WLai</a></p>
+    <p class="note">CDN 加速由 ghproxy.net 提供，下载遇到问题时可切换到 GitHub 源站。<a href="https://github.com/duanjuju/app/releases/download/v1.0.0/SHA256SUMS.txt">SHA-256 校验值</a> · <a href="https://github.com/duanjuju/app/releases/download/v1.0.0/MD5SUMS.txt">MD5 校验值</a> · <a href="https://github.com/duanjuju/app/releases">全部版本</a> · <a href="#share-card">分享 WLai</a></p>
     <div class="share-card card" id="share-card">
       <div class="share-copy">
         <h3>分享 WLai</h3>
@@ -139,7 +141,7 @@
     <h2>常见问题</h2>
     <details><summary>Mac 应该下载哪个版本？</summary><p>在苹果菜单中打开「关于本机」。显示 Apple 芯片时选择 Apple Silicon，显示 Intel 处理器时选择 Intel。</p></details>
     <details><summary>素材保存在哪里？</summary><p>项目和素材保存在本地。使用在线模型时，生成所需的内容会发送到你配置的模型服务。</p></details>
-    <details><summary>如何确认下载文件完整？</summary><p>在 macOS 使用 <code>shasum -a 256 文件名</code>，在 Windows 使用 <code>Get-FileHash 文件名 -Algorithm SHA256</code>，与 <a href="https://github.com/duanjuju/app/releases/download/v0.1.8/SHA256SUMS.txt">SHA-256 清单</a>中同名文件的校验值比对。</p></details>
+    <details><summary>如何确认下载文件完整？</summary><p>在 macOS 使用 <code>shasum -a 256 文件名</code>，在 Windows 使用 <code>Get-FileHash 文件名 -Algorithm SHA256</code>，与 <a href="https://github.com/duanjuju/app/releases/download/v1.0.0/SHA256SUMS.txt">SHA-256 清单</a>中同名文件的校验值比对。</p></details>
     <details><summary>在哪里反馈问题？</summary><p>可在 <a href="https://github.com/duanjuju/app/issues">GitHub Issues</a> 提交问题，并注明系统、版本和复现步骤。</p></details>
   </section>
   </div>
