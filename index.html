@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WLai｜AI 视频导演工作台</title>
 <meta name="description" content="用 WLai 按场整理剧本、按集生成分镜，关联角色造型和道具，对着画面试听配乐。支持带货视频、音频剪辑与字幕校对。下载 Windows 和 macOS 版。">
-<meta name="theme-color" content="#0b0c15">
+<meta name="theme-color" content="#030712">
 <link rel="canonical" href="https://duanjuju.github.io/app/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="WLai｜AI 视频导演工作台">
@@ -14,42 +14,169 @@
 <meta property="og:image" content="https://duanjuju.github.io/app/assets/wlai-share-card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/wlai-mark.png">
-<link rel="stylesheet" href="assets/style.css?v=017">
+<link rel="stylesheet" href="assets/style.css?v=cinema-1">
+<link rel="preload" href="assets/cinema/ai-cinema.webp" as="image" fetchpriority="high">
+<script defer src="assets/app.js?v=cinema-1"></script>
 </head>
-<body>
-<header>
-  <div class="wrap header-inner">
-    <a class="logo" href="#top"><img src="assets/wlai-mark.png" width="38" height="20" alt="">WLai</a>
-    <nav aria-label="官网导航"><a href="#demo">实机演示</a><a href="#workflow">新功能</a><a href="#faq">问答</a><a class="nav-download" href="#download">下载</a></nav>
-  </div>
-</header>
-<main id="top">
-  <section class="hero wrap">
-    <div class="hero-copy">
-      <p class="eyebrow"><span class="version">v1.0.0</span> AI 视频导演工作台</p>
-      <h1>一张画布，<br><span>从分镜到配乐</span></h1>
-      <p class="lede">选出今天要拍的几集，给每个镜头配上角色造型和场景。画面出来后，直接对着视频试听旁白和配乐。</p>
-      <div class="hero-actions">
-        <a class="btn" href="#download"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载 WLai</a>
-        <a class="more" href="#workflow">探索新功能 ↓</a>
+<body id="top">
+<main id="wlai-cinema">
+  <div class="w-frame">
+    <div class="w-site">
+      <div class="w-head">
+        <header class="w-header">
+          <a href="#top" class="w-logo" aria-label="WLai 首页"><img src="assets/wlai-mark.png" alt="">WLai<span>AI 视频导演工作台</span></a>
+          <div class="w-tools">
+            <a href="#share-card" class="w-share" data-do="share"><svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-qr-code"></use></svg>推广码</a>
+            <a href="#download" class="w-dl" data-do="download"><svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-download"></use></svg>下载 WLai</a>
+          </div>
+        </header>
+        <img src="assets/cinema/ai-cinema.webp" class="w-cinema" alt="" fetchpriority="high">
+        <div class="w-hero">
+          <div>
+            <h1>一张画布<br><span>拍出你的短剧</span></h1>
+            <p><span>跟着短剧实例，</span><span>学分镜、做视频。</span></p>
+            <div class="w-actions">
+              <a href="#demo" data-do="learn:0" class="w-go"><span class="w-play" aria-hidden="true"></span>看初级教程</a>
+              <a href="#film-1" data-do="reel:0" class="w-alt">看成片<svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-arrow-up-right"></use></svg></a>
+            </div>
+          </div>
+        </div>
       </div>
-      <p class="note">Windows x64 · macOS Apple Silicon / Intel</p>
+      <div id="home">
+        <nav class="w-nav" aria-label="内容栏目">
+          <button type="button" data-do="tab:0" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-clapperboard"></use></svg>画布教程</button>
+          <button type="button" data-do="tab:1" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-shopping-bag"></use></svg>视频带货</button>
+          <button type="button" data-do="tab:2" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-film"></use></svg>成片展示</button>
+          <button type="button" data-do="tab:3" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-globe-2"></use></svg>发布收益</button>
+        </nav>
+        <section class="w-two w-pad" aria-label="入门视频教程" id="lessons">
+          <a class="w-course" data-do="learn:0" href="#demo">
+            <div class="w-lesson-bg"><img src="assets/cinema/camera.webp" alt=""></div>
+            <div class="w-lesson-info">
+              <div class="w-lesson-number"><b>01</b><span></span>WLai</div>
+              <h3>画布基础</h3>
+              <p class="w-sub"><span>导入剧本，</span><span>生成第一条视频</span></p>
+              <div class="w-lesson-watch"><i><span class="w-play" aria-hidden="true"></span></i>初级教程 · 08:37</div>
+            </div>
+          </a>
+          <a class="w-course" data-do="learn:1" href="#editing">
+            <div class="w-lesson-bg"><img src="assets/cinema/film.webp" alt=""></div>
+            <div class="w-lesson-info">
+              <div class="w-lesson-number"><b>02</b><span></span>剪映</div>
+              <h3>剪映实操</h3>
+              <p class="w-sub"><span>剪辑镜头，</span><span>加字幕导出成片</span></p>
+              <div class="w-lesson-watch"><i><span class="w-play" aria-hidden="true"></span></i>分步演示</div>
+            </div>
+          </a>
+        </section>
+        <div id="column" hidden></div>
+        <footer class="w-end">
+          <div class="w-codes">
+            <button type="button" class="w-contact w-consult" data-do="code:0" aria-expanded="false" aria-controls="wlai-contact-detail" aria-label="详情咨询，放大官网示例码">
+              <svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-message-circle"></use></svg><span><strong>详情咨询</strong><span class="w-sub">扫码查看官网 · 示例码</span></span>
+              <img src="assets/cinema/website-qr.png" class="w-example-code" alt="WLai 官网二维码">
+            </button>
+            <button type="button" class="w-contact" data-do="code:1" aria-expanded="false" aria-controls="wlai-contact-detail">
+              <svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-users"></use></svg><span><strong>加入创作交流群</strong><span class="w-sub">交流画布使用技巧</span></span><svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-chevron-right"></use></svg>
+            </button>
+            <button type="button" class="w-contact" data-do="code:2" aria-expanded="false" aria-controls="wlai-contact-detail">
+              <svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-headphones"></use></svg><span><strong>联系官方客服</strong><span class="w-sub">咨询功能与使用方式</span></span><svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-chevron-right"></use></svg>
+            </button>
+          </div>
+          <div class="w-expand" id="wlai-contact-detail" role="region" aria-label="联系方式" hidden>
+            <button type="button" class="w-close" data-do="close-code" aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-x"></use></svg></button>
+            <div class="w-code-body">
+              <strong>详情咨询</strong>
+              <img src="assets/cinema/website-qr.png" alt="WLai 官网二维码">
+              <p class="w-sub">示例码 · 扫码打开 WLai 官网</p>
+              <a href="#faq">查看常见问题</a>
+            </div>
+            <div class="w-code-body" hidden>
+              <strong>加入创作交流群</strong>
+              <p class="w-sub">暂未开放扫码入群。使用画布遇到问题，可以先看教程或提交反馈。</p>
+              <a href="#demo">查看画布教程</a>
+              <a href="https://github.com/duanjuju/app/issues" target="_blank" rel="noopener">前往 GitHub 反馈</a>
+            </div>
+            <div class="w-code-body" hidden>
+              <strong>联系官方客服</strong>
+              <p class="w-sub">可通过 WLai 的 GitHub 问题区提交反馈。内容公开，请勿填写账号、密钥或其他隐私信息。</p>
+              <a href="https://github.com/duanjuju/app/issues" target="_blank" rel="noopener">前往 GitHub 反馈</a>
+              <a href="#faq">查看常见问题</a>
+            </div>
+          </div>
+        </footer>
+      </div>
+      <div id="details" class="w-pad w-space">
+        <div class="w-row w-back">
+          <a href="#top" data-do="return" class="w-link"><svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-arrow-left"></use></svg>返回官网</a>
+          <h2 id="page-title" tabindex="-1"></h2>
+          <a href="#top" data-do="return" class="w-close" aria-label="关闭详情"><svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-x"></use></svg></a>
+        </div>
+        <div id="player" class="w-space" hidden></div>
+        <p id="film-error" role="alert" hidden>视频暂时无法播放，请稍后重试或<a href="assets/tutorial.mp4">打开原视频</a>。</p>
+        <section class="page-section" id="download">
+    <h2><span id="ver">v1.0.0</span></h2>
+    <div class="grid">
+      <article class="card dl" data-os="win">
+        <h3>Windows x64</h3><p><code>WLai-win-x64-v1.0.0.exe</code></p>
+        <div class="download-links">
+          <a href="https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-win-x64-v1.0.0.exe" aria-label="GitHub 源站 Windows x64 安装包">下载安装包</a>
+          <a href="https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-win-x64-v1.0.0.exe" aria-label="CDN 加速下载 Windows x64 安装包">CDN 加速</a>
+        </div>
+        <div class="download-links">
+          <a href="https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-win-x64-v1.0.0.zip" aria-label="GitHub 源站 Windows x64 ZIP 压缩包">下载 ZIP</a>
+          <a href="https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-win-x64-v1.0.0.zip" aria-label="CDN 加速下载 Windows x64 ZIP 压缩包">ZIP 加速</a>
+        </div>
+      </article>
+      <article class="card dl" data-os="mac-arm">
+        <h3>macOS Apple Silicon</h3><p><code>WLai-mac-arm64-v1.0.0.dmg</code></p>
+        <div class="download-links">
+          <a href="https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-arm64-v1.0.0.dmg" aria-label="GitHub 源站 macOS Apple Silicon 安装包">下载安装包</a>
+          <a href="https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-arm64-v1.0.0.dmg" aria-label="CDN 加速下载 macOS Apple Silicon 安装包">CDN 加速</a>
+        </div>
+        <div class="download-links">
+          <a href="https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-arm64-v1.0.0.zip" aria-label="GitHub 源站 macOS Apple Silicon ZIP 压缩包">下载 ZIP</a>
+          <a href="https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-arm64-v1.0.0.zip" aria-label="CDN 加速下载 macOS Apple Silicon ZIP 压缩包">ZIP 加速</a>
+        </div>
+      </article>
+      <article class="card dl" data-os="mac-x64">
+        <h3>macOS Intel</h3><p><code>WLai-mac-x64-v1.0.0.dmg</code></p>
+        <div class="download-links">
+          <a href="https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-x64-v1.0.0.dmg" aria-label="GitHub 源站 macOS Intel 安装包">下载安装包</a>
+          <a href="https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-x64-v1.0.0.dmg" aria-label="CDN 加速下载 macOS Intel 安装包">CDN 加速</a>
+        </div>
+        <div class="download-links">
+          <a href="https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-x64-v1.0.0.zip" aria-label="GitHub 源站 macOS Intel ZIP 压缩包">下载 ZIP</a>
+          <a href="https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-x64-v1.0.0.zip" aria-label="CDN 加速下载 macOS Intel ZIP 压缩包">ZIP 加速</a>
+        </div>
+      </article>
     </div>
-    <figure id="demo">
-      <div class="player">
-        <video id="film" controls playsinline preload="none" width="960" height="384" poster="assets/wlai-v0.1.7.jpg" src="assets/wlai-v0.1.7.mp4" aria-label="WLai 从剧本到视频的实机演示"></video>
-        <button type="button" class="play" hidden aria-label="播放实机演示，时长 3 分 31 秒"><span aria-hidden="true"></span>播放实机演示 · 03:31</button>
+    <p class="note">安装包和 ZIP 由 GitHub 提供，CDN 加速由 ghproxy.net 提供。<a href="https://github.com/duanjuju/app/releases/download/v1.0.0/SHA256SUMS.txt">SHA-256 校验值</a> · <a href="https://github.com/duanjuju/app/releases/download/v1.0.0/MD5SUMS.txt">MD5 校验值</a> · <a href="https://github.com/duanjuju/app/releases">全部版本</a></p>
+</section>
+        <div class="share-card page-section" id="share-card">
+      <div class="share-copy">
+        <h3>分享 WLai</h3>
+        <label for="share-url" class="share-url-label">官网地址</label>
+        <input id="share-url" class="share-url" type="url" value="https://duanjuju.github.io/app/" readonly>
+        <div class="share-actions">
+          <button class="btn share-btn" id="share-copy" type="button" hidden>复制地址</button>
+          <button class="btn ghost share-btn" id="share-native" type="button" hidden>系统分享</button>
+          <a class="btn ghost share-btn" href="assets/wlai-share-card.png" download="WLai-share-card.png">下载二维码卡片</a>
+        </div>
+        <p id="share-status" role="status"></p>
       </div>
-      <figcaption class="chapters" hidden>
-        <button type="button" data-time="0"><time>00:00</time>提取资产</button>
-        <button type="button" data-time="48"><time>00:48</time>设计分镜</button>
-        <button type="button" data-time="90"><time>01:30</time>链接资产</button>
-        <button type="button" data-time="113"><time>01:53</time>生成视频</button>
-      </figcaption>
-      <p id="film-error" role="status" hidden>暂时无法播放，请<a href="assets/wlai-v0.1.7.mp4">打开原视频</a>。</p>
-    </figure>
+      <a class="share-preview" href="assets/wlai-share-card.png" target="_blank" rel="noopener" aria-label="查看二维码卡片大图">
+        <img src="assets/wlai-share-card.png" width="1200" height="630" alt="含 WLai 官网网址与二维码的分享卡片" loading="lazy">
+      </a>
+    </div>
+        <section class="page-section w-questions" id="faq">
+    <h2>常见问题</h2>
+    <details><summary>Mac 应该下载哪个版本？</summary><p>在苹果菜单中打开「关于本机」。显示 Apple 芯片时选择 Apple Silicon，显示 Intel 处理器时选择 Intel。</p></details>
+    <details><summary>素材保存在哪里？</summary><p>项目和素材保存在本地。使用在线模型时，生成所需的内容会发送到你配置的模型服务。</p></details>
+    <details><summary>如何确认下载文件完整？</summary><p>在 macOS 使用 <code>shasum -a 256 文件名</code>，在 Windows 使用 <code>Get-FileHash 文件名 -Algorithm SHA256</code>，与 <a href="https://github.com/duanjuju/app/releases/download/v1.0.0/SHA256SUMS.txt">SHA-256 清单</a>中同名文件的校验值比对。</p></details>
+    <details><summary>在哪里反馈问题？</summary><p>可在 <a href="https://github.com/duanjuju/app/issues">GitHub Issues</a> 提交问题，并注明系统、版本和复现步骤。</p></details>
   </section>
-  <section class="wrap workflow" id="workflow">
+        <section class="workflow page-section" id="workflow">
     <p class="eyebrow">v1.0.0 新增与优化</p>
     <h2>今天只拍第 3 集和第 8 集？</h2>
     <p>上传剧本，提取人物、场景和道具。助手可以按场整理成 Word 文档，保留原有动作和台词。选中这两集，就能接着做分镜。</p>
@@ -80,72 +207,15 @@
       <p><strong>画面控制</strong>　Gemini 和 Banana 生图可按型号选择画幅、分辨率和思考强度。视频也可以在本地生成灰度深度视频。</p>
     </details>
   </section>
-  <div class="wrap">
-  <section id="download">
-    <h2>下载 WLai <span id="ver">v1.0.0</span></h2>
-    <div class="grid">
-      <article class="card dl" data-os="win">
-        <h3>Windows x64</h3><p><code>WLai-win-x64-v1.0.0.exe</code></p>
-        <div class="download-links">
-          <a href="https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-win-x64-v1.0.0.exe" aria-label="GitHub 源站 Windows x64 安装包">GitHub 源站</a>
-          <a href="https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-win-x64-v1.0.0.exe" aria-label="CDN 加速下载 Windows x64 安装包">CDN 加速</a>
-        </div>
-        <div class="download-links">
-          <a href="https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-win-x64-v1.0.0.zip" aria-label="GitHub 源站 Windows x64 ZIP 压缩包">ZIP 源站</a>
-          <a href="https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-win-x64-v1.0.0.zip" aria-label="CDN 加速下载 Windows x64 ZIP 压缩包">ZIP 加速</a>
-        </div>
-      </article>
-      <article class="card dl" data-os="mac-arm">
-        <h3>macOS Apple Silicon</h3><p><code>WLai-mac-arm64-v1.0.0.dmg</code></p>
-        <div class="download-links">
-          <a href="https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-arm64-v1.0.0.dmg" aria-label="GitHub 源站 macOS Apple Silicon 安装包">GitHub 源站</a>
-          <a href="https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-arm64-v1.0.0.dmg" aria-label="CDN 加速下载 macOS Apple Silicon 安装包">CDN 加速</a>
-        </div>
-        <div class="download-links">
-          <a href="https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-arm64-v1.0.0.zip" aria-label="GitHub 源站 macOS Apple Silicon ZIP 压缩包">ZIP 源站</a>
-          <a href="https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-arm64-v1.0.0.zip" aria-label="CDN 加速下载 macOS Apple Silicon ZIP 压缩包">ZIP 加速</a>
-        </div>
-      </article>
-      <article class="card dl" data-os="mac-x64">
-        <h3>macOS Intel</h3><p><code>WLai-mac-x64-v1.0.0.dmg</code></p>
-        <div class="download-links">
-          <a href="https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-x64-v1.0.0.dmg" aria-label="GitHub 源站 macOS Intel 安装包">GitHub 源站</a>
-          <a href="https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-x64-v1.0.0.dmg" aria-label="CDN 加速下载 macOS Intel 安装包">CDN 加速</a>
-        </div>
-        <div class="download-links">
-          <a href="https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-x64-v1.0.0.zip" aria-label="GitHub 源站 macOS Intel ZIP 压缩包">ZIP 源站</a>
-          <a href="https://ghproxy.net/https://github.com/duanjuju/app/releases/download/v1.0.0/WLai-mac-x64-v1.0.0.zip" aria-label="CDN 加速下载 macOS Intel ZIP 压缩包">ZIP 加速</a>
-        </div>
-      </article>
-    </div>
-    <p class="note">CDN 加速由 ghproxy.net 提供，下载遇到问题时可切换到 GitHub 源站。<a href="https://github.com/duanjuju/app/releases/download/v1.0.0/SHA256SUMS.txt">SHA-256 校验值</a> · <a href="https://github.com/duanjuju/app/releases/download/v1.0.0/MD5SUMS.txt">MD5 校验值</a> · <a href="https://github.com/duanjuju/app/releases">全部版本</a> · <a href="#share-card">分享 WLai</a></p>
-    <div class="share-card card" id="share-card">
-      <div class="share-copy">
-        <h3>分享 WLai</h3>
-        <label for="share-url" class="share-url-label">官网地址</label>
-        <input id="share-url" class="share-url" type="url" value="https://duanjuju.github.io/app/" readonly>
-        <div class="share-actions">
-          <button class="btn share-btn" id="share-copy" type="button" hidden>复制地址</button>
-          <button class="btn ghost share-btn" id="share-native" type="button" hidden>系统分享</button>
-          <a class="btn ghost share-btn" href="assets/wlai-share-card.png" download="WLai-share-card.png">下载二维码卡片</a>
-        </div>
-        <p id="share-status" role="status"></p>
+        <nav class="more" aria-label="更多信息">
+          <a href="#demo">初级教程</a><a href="#workflow">新功能</a><a href="#download">下载 WLai</a><a href="#share-card">分享官网</a><a href="#faq">常见问题</a>
+        </nav>
       </div>
-      <a class="share-preview" href="assets/wlai-share-card.png" target="_blank" rel="noopener" aria-label="查看二维码卡片大图">
-        <img src="assets/wlai-share-card.png" width="1200" height="630" alt="含 WLai 官网网址与二维码的分享卡片">
-      </a>
+      <noscript>
+        <p class="w-pad"><a id="demo" href="assets/tutorial.mp4">观看完整教程</a> · <a id="film-1" href="assets/cinema/drama.mp4">看成片</a> · 请开启 JavaScript 体验章节跳转和剪辑演示。</p>
+      </noscript>
     </div>
-  </section>
-
-  <section id="faq">
-    <h2>常见问题</h2>
-    <details><summary>Mac 应该下载哪个版本？</summary><p>在苹果菜单中打开「关于本机」。显示 Apple 芯片时选择 Apple Silicon，显示 Intel 处理器时选择 Intel。</p></details>
-    <details><summary>素材保存在哪里？</summary><p>项目和素材保存在本地。使用在线模型时，生成所需的内容会发送到你配置的模型服务。</p></details>
-    <details><summary>如何确认下载文件完整？</summary><p>在 macOS 使用 <code>shasum -a 256 文件名</code>，在 Windows 使用 <code>Get-FileHash 文件名 -Algorithm SHA256</code>，与 <a href="https://github.com/duanjuju/app/releases/download/v1.0.0/SHA256SUMS.txt">SHA-256 清单</a>中同名文件的校验值比对。</p></details>
-    <details><summary>在哪里反馈问题？</summary><p>可在 <a href="https://github.com/duanjuju/app/issues">GitHub Issues</a> 提交问题，并注明系统、版本和复现步骤。</p></details>
-  </section>
   </div>
 </main>
-<script src="assets/app.js?v=017"></script>
 </body>
 </html>

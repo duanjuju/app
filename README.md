@@ -4,9 +4,9 @@
 
 选出这次要拍的集数或场次，让画布助手整理人物造型、场景和道具，给每个镜头配上参考图。画面出来后，直接对着视频试听旁白和配乐。
 
-[观看 3 分 31 秒实机演示](https://duanjuju.github.io/app/#demo) · [v1.0.0 新功能](WLai-v1.0.0-changelog.md) · [官网下载](https://duanjuju.github.io/app/#download) · [分享二维码卡片](https://duanjuju.github.io/app/assets/wlai-share-card.png)
+[观看 8 分 37 秒初级教程](https://duanjuju.github.io/app/#demo) · [成片展示](https://duanjuju.github.io/app/#films) · [v1.0.0 新功能](WLai-v1.0.0-changelog.md) · [官网下载](https://duanjuju.github.io/app/#download) · [分享二维码卡片](https://duanjuju.github.io/app/assets/wlai-share-card.png)
 
-[![点击观看 WLai 从剧本到视频的实机演示](assets/wlai-v0.1.7.jpg)](https://duanjuju.github.io/app/#demo)
+[![点击观看 WLai 从剧本到视频的实机演示](assets/cinema/ai-cinema.webp)](https://duanjuju.github.io/app/#demo)
 
 ## 在一张画布上逐镜创作
 

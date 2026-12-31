@@ -1,34 +1,449 @@
-(function () {
-  var film = document.getElementById('film');
-  var play = document.querySelector('.play');
-  var chapters = document.querySelector('.chapters');
-  var filmError = document.getElementById('film-error');
-  if (film && play && chapters && filmError) {
-    play.hidden = chapters.hidden = false;
-    film.controls = false;
-    function showControls() {
-      play.hidden = true;
-      film.controls = true;
+(() => {
+  'use strict';
+  const get = (s) => document.querySelector(s);
+  const all = (s) => document.querySelectorAll(s);
+  const home = get('#home'),
+    column = get('#column'),
+    details = get('#details'),
+    player = get('#player');
+  const base = 'assets/cinema/';
+  const photos = ['wide', 'gate', 'bride', 'man', 'guest', 'group'];
+  const cuts = [0, 2.82, 5.56, 9.55, 12.84, 16.75];
+  const icon = (name) =>
+    `<svg class="icon" aria-hidden="true"><use href="${base}icons.svg#i-${name}"></use></svg>`;
+  const play = '<span class="w-play" aria-hidden="true"></span>';
+  const img = (key, alt = '', cls = '') => `<img src="${base}${key}.webp" class="${cls}" alt="${alt}">`;
+  const button = (action, text, cls = '', attrs = '') =>
+    `<button type="button" class="${cls}" data-do="${action}" ${attrs}>${text}</button>`;
+  const pressed = (active) => `aria-pressed="${active}"`;
+  const description = (text) => `<p class="w-sub">${text}</p>`;
+  const heading = (first, second) => `<h2 class="w-sectiontitle">${first}<span>${second}</span></h2>`;
+  const selectors = (data, index, action) =>
+    `<div class="w-sel">${data.map((item, i) => button(action + ':' + i, item, '', pressed(i === index))).join('')}</div>`;
+  const video = (src, label, poster) =>
+    `<video class="w-video" controls playsinline preload="metadata" src="${src}" aria-label="${label}" poster="${base}${poster}.webp"></video>`;
+  const two = (n) => String(n).padStart(2, '0');
+  const timestamp = (t) => two(Math.floor(t / 60)) + ':' + two(Math.floor(t % 60));
+
+  const brief = [
+    [0, '资产提取', '把剧本放进画布助手输入框，点「资产提取」，提取人物、场景和道具。'],
+    [6.6, '批量资产', '选好图片比例和分辨率，点「批量资产」。角色图生成好了，接下来做分镜。'],
+    [10.85, '设计分镜', '用最终整理好的剧本，点「分镜设计」，选好集数，再点「批量分镜」。'],
+    [15.85, '链接资产', '分镜已经排好了。点击「链接资产」，给各个镜头配上人物、场景和道具。'],
+    [21.05, '生成视频', '检查参考图后点击「生成」。镜头已经生成，点开预览看看表演和构图。'],
+    [26.55, '裁剪音频', '从视频里提取人声，再点「裁剪音频」，沿波形选出对应人物的台词。'],
+  ];
+  const complete = [
+    [0, '认识画布', '新建项目，认识画布助手与操作菜单。'],
+    [38, '资产提取', brief[0][2]],
+    [71, '批量资产', brief[1][2]],
+    [237, '分镜设计', brief[2][2]],
+    [254, '批量分镜', '点击「批量分镜」，展开每一组镜头。'],
+    [269, '链接资产', brief[3][2]],
+    [289, '生成视频', brief[4][2]],
+    [300, '成片预览', '查看生成的竖屏婚宴片段。'],
+    [342, '裁剪音频', brief[5][2]],
+    [418, '音频命名', '按照分镜中的人物姓名给音频命名。'],
+    [460, '合并参考音', '选中所需的音频片段，合并为参考音。'],
+    [490, '链接人物声音', '检查人物名和音频名称，点击「链接资产」。'],
+  ];
+  let chapter = complete;
+  const capCut = [
+    [
+      '导入素材',
+      '开始创作',
+      '在画布助手里输入「批量下载视频」。打开剪映，新建项目，导入刚才保存的视频。',
+    ],
+    [
+      '排列镜头',
+      '拖到主轨道',
+      '把镜头按镜号拖到时间线。先放婚宴全景，再接人物近景，检查动作是否接得上。',
+    ],
+    ['裁剪画面', '分割 · 删除', '把播放头停在需要剪开的地方，点「分割」，选中多余的停顿并删除。'],
+    ['校对字幕', '识别字幕', '选择「识别字幕」，对照台词改正人名，检查每句话的出入点。'],
+    ['导出成片', '导出', '完整播放一遍，确认画幅、声音和字幕。点击「导出」，选择分辨率和保存位置。'],
+  ];
+  const commerce = [
+    ['功能入口', '在哪里找到带货视频？', '在画布空白处打开添加菜单，展开「更多」，点击「带货视频」。'],
+    [
+      '操作步骤',
+      '把商品图和口播放在一起',
+      '把商品图拖进「道具」，填入「带货文案」，再添加主播、声音和场景。检查口播与动作后点击「生成」。',
+    ],
+    ['成品视频', '看一条商品短片', '生成完成后，从卡片左侧的「视频预览」检查商品细节和口播节奏。'],
+  ];
+  const list = [
+    { t: '喜宴开席', d: '从举杯的新人切到满桌宾客。' },
+    { t: '门口的来客', d: '母女走进小院，席间忽然安静。' },
+    { t: '停在半空的茶杯', d: '新娘抬眼，话到嘴边停住了。' },
+    { t: '新郎回头', d: '一声质问打断了敬茶。' },
+    { t: '她的回答', d: '用近景留住神情的变化。' },
+    { t: '隔桌相望', d: '镜头拉开，几个人各有心事。' },
+  ];
+  const guides = [
+    {
+      t: '国内平台',
+      d: '发布前核对封面、画幅和素材授权，查看所选平台的 AI 内容标识要求。',
+      money: '在创作者中心查看可参加的收益计划，记录开通条件、结算周期和到账方式。',
+    },
+    {
+      t: '海外平台',
+      d: '按目标地区准备片名、简介和字幕，核对配乐授权范围与平台的合成内容披露要求。',
+      money: '在平台收益页面核对所在地区和账号的参与资格，确认结算币种和收款方式。',
+    },
+  ];
+
+  function timeline(n = 0) {
+    const vals = ['wide', 'bride', 'guest', 'group'];
+    const f = [
+      ['wide', 'gate', 'group'],
+      ['gate', 'wide', 'bride'],
+      ['wide', 'bride', 'man'],
+      ['man', 'guest', 'bride'],
+      ['bride', 'group', 'guest'],
+    ][n];
+    return `<div class="w-cuttop">${f.map((p) => img(p)).join('')}</div><div class="w-timeline"><div class="w-strips">${vals.map((s) => `<span style="background-image:url(assets/cinema/${s}.webp)"></span>`).join('')}</div><div class="w-sound">${Array.from({ length: 115 }, (_, i) => `<b style="height:${14 + Math.abs(Math.sin(i * 14) * Math.cos(i * 0.3)) * 76}%"></b>`).join('')}</div><div class="w-cursor" style="left:${[23, 37, 53, 68, 87][n]}%"></div></div>`;
+  }
+
+  let section = 0,
+    region = 0,
+    shopStep = 0,
+    step = 0,
+    selected = 0,
+    timer = 0;
+  const pages = {
+    demo: '画布基础',
+    editing: '剪映实操',
+    download: '下载 WLai',
+    'share-card': '官网推广码',
+    faq: '常见问题',
+    workflow: '新功能',
+    film: '画布成片',
+  };
+  const originalTitle = document.title;
+  const titles = ['top', 'shop', 'films', 'publishing'];
+
+  function movies() {
+    return `<section class="w-pad w-space w-films">
+      <div class="w-promo"><div>${heading('画布', '成片')}${description('《我的闺女周秀秀》节选 · 选择镜头开始播放')}</div>
+      ${button('reel:0', play + '从头播放', 'w-film-start')}</div>
+      <div class="w-workgrid">${list
+        .map((item, i) =>
+          button(
+            'reel:' + i,
+            `
+        <div class="w-poster">${img(photos[i])}<span class="w-circle">${play}</span><span class="w-time">镜头 0${i + 1}</span></div>
+        <h3>${item.t}</h3>${description(item.d)}`,
+            'w-movie',
+          ),
+        )
+        .join('')}</div></section>`;
+  }
+
+  function watch() {
+    return `<div class="w-watch">${video(base + 'drama.mp4', '我的闺女周秀秀 · 婚宴节选', photos[selected])}
+      <div class="w-space"><div><div class="w-line"><span class="w-tag"></span>${description('《我的闺女周秀秀》节选')}</div>
+      <h2 class="w-sectiontitle"></h2><p class="w-sub w-copy"></p></div>
+      <div class="w-shotlist">${list.map((item, i) => button('reel:' + i, img(photos[i]), '', 'aria-label="' + item.t + '"')).join('')}</div>
+      <div class="w-line"><a class="w-mild" data-do="showcase" href="#films">全部成片</a>${button('next', '下一镜头' + icon('arrow-right'), 'w-link')}</div></div></div>`;
+  }
+
+  function markShot(i) {
+    selected = i;
+    get('.w-watch .w-tag').textContent = '镜头 0' + (i + 1) + ' / 06';
+    get('.w-watch h2').textContent = list[i].t;
+    get('.w-watch .w-copy').textContent = list[i].d;
+    all('.w-shotlist button').forEach((b, j) => b.setAttribute('aria-pressed', j === i));
+  }
+
+  function shop() {
+    const n = shopStep,
+      content = commerce[n];
+    const illustration = [
+      img('menu', '画布添加菜单', 'w-menu') +
+        `<div class="w-route"><b>添加菜单</b>${icon('chevron-down')}<b>更多</b>${icon('chevron-down')}<b>带货视频</b></div>`,
+      img('shot', '带货卡操作界面'),
+      `<video class="w-video" data-src="ad" src="${base}ad.mp4" controls muted playsinline preload="metadata" aria-label="商品短片示例"></video>`,
+    ];
+    return `<section class="w-pad w-space">
+      <div class="w-promo">${heading('视频', '带货')}${selectors(
+        commerce.map((item) => item[0]),
+        n,
+        'shop',
+      )}</div>
+      <div class="w-sell"><div class="w-stage">${illustration[n]}</div>
+        <div class="w-space"><div><div class="w-lesson-number"><b>0${n + 1}</b><span></span>${content[0]}</div>
+         <h3>${content[1]}</h3><p>${content[2]}</p></div>
+         ${n === 2 ? description('商品示例短片 · 6 秒 · 无声') : ''}
+         <div>${button('shop:' + ((n + 1) % 3), ['看操作步骤', '看成品视频', '返回功能入口'][n] + icon('arrow-right'), 'w-link')}</div>
+        </div></div></section>`;
+  }
+
+  function rules() {
+    const content = guides[region];
+    return `<section class="w-pad w-space">
+      <div class="w-promo">${heading('发布规则', '与收益')}${selectors(
+        guides.map((v) => v.t),
+        region,
+        'region',
+      )}</div>
+      <div class="w-guide"><div class="w-graphic">${img('earth')}<strong>${content.t}</strong></div>
+      <div class="w-docs"><div><h3>发布前检查</h3><p>${content.d}</p></div>
+      <div><h3>收益与结算</h3><p>${content.money}</p></div>
+      <span class="w-tip">具体条件以各平台最新公告为准。</span></div></div></section>`;
+  }
+
+  function showColumn() {
+    const old = column.querySelector('video');
+    if (old) old.pause();
+    all('.w-nav button').forEach((b, i) => b.setAttribute('aria-pressed', i === section));
+    get('#lessons').hidden = section !== 0;
+    column.hidden = section === 0;
+    column.innerHTML = section ? [null, shop, movies, rules][section]() : '';
+    const ad = column.querySelector('video');
+    if (ad) ad.play().catch(() => {});
+  }
+
+  function tutorial() {
+    const full = chapter === complete;
+    return (
+      selectors(['完整教程 · 08:37', '快速看 · 00:30'], full ? 0 : 1, 'version') +
+      video(full ? 'assets/tutorial.mp4' : base + 'demo.mp4', 'WLai 初级教程', 'camera') +
+      `<div class="w-stepinfo" aria-live="polite"><b></b><p></p></div>
+        <div class="w-chapters">${chapter.map(([t, name], i) => button('seek:' + i, `<small>${timestamp(t)}</small>${name}`)).join('')}</div>
+        <div class="w-row"><a class="w-link" data-do="learn:1" href="#editing">剪映实操${icon('arrow-right')}</a><a class="w-mild" href="#film-1">${play}看成片节选</a></div>`
+    );
+  }
+
+  function markChapter(n) {
+    const box = get('.w-stepinfo');
+    if (box.dataset.chapter === String(n)) return;
+    box.dataset.chapter = String(n);
+    box.querySelector('b').textContent = '第 ' + (n + 1) + ' 步';
+    box.querySelector('p').textContent = chapter[n][2];
+    all('.w-chapters button').forEach((b, j) => b.setAttribute('aria-pressed', j === n));
+  }
+
+  function editing() {
+    const item = capCut[step];
+    return `<div class="w-stage"><div class="w-poster w-cut">${timeline(step)}</div>
+       <div class="w-pop"><span>${item[0]}</span><strong>${item[1]}</strong></div>
+       <div class="w-steps"><span>${step + 1} / 5　步骤演示</span>${button('auto', timer ? '暂停' : icon('play') + '连播')}</div>
+       <div class="w-barline" style="width:${(step + 1) * 20}%"></div></div>
+       <div class="w-stepinfo" aria-live="polite"><b>第 ${step + 1} 步</b><p>${item[2]}</p></div>
+       <div class="w-chapters">${capCut.map(([title], i) => button('step:' + i, `<small>0${i + 1}</small>${title}`, '', pressed(step === i))).join('')}</div>
+       <div class="w-row"><a class="w-link" data-do="learn:0" href="#demo">画布基础${icon('arrow-right')}</a><a class="w-mild" href="#film-1">${play}看成片节选</a></div>`;
+  }
+
+  function stopSteps() {
+    clearInterval(timer);
+    timer = 0;
+  }
+  function autoplay() {
+    if (timer) {
+      stopSteps();
+      get('[data-do="auto"]').textContent = '继续';
+      return;
     }
-    function playAt(seconds) {
-      filmError.hidden = true;
-      showControls();
-      film.currentTime = seconds;
-      film.play().catch(function (error) {
-        if (error.name !== 'AbortError') filmError.hidden = false;
-      });
-    }
-    play.addEventListener('click', function () {
-      playAt(0);
-      film.focus({ preventScroll: true });
-    });
-    film.addEventListener('play', showControls);
-    film.addEventListener('error', function () { filmError.hidden = false; });
-    chapters.querySelectorAll('button').forEach(function (button) {
-      button.addEventListener('click', function () { playAt(Number(button.dataset.time)); });
+    if (step === capCut.length - 1) step = 0;
+    timer = setInterval(() => {
+      if (++step === capCut.length - 1) stopSteps();
+      player.innerHTML = editing();
+      if (!timer) get('[data-do="auto"]').textContent = '重播';
+    }, 4700);
+    player.innerHTML = editing();
+  }
+
+  function start(v, time = 0) {
+    if (time > 0 || v.currentTime > 0) v.currentTime = time;
+    v.play().catch(() => {
+      /* Native controls remain available on devices blocking autoplay. */
     });
   }
 
+  function openVideo(film, playNow) {
+    const v = player.querySelector('video');
+    get('#film-error').hidden = true;
+    if (film) markShot(selected);
+    else markChapter(0);
+    v.addEventListener('timeupdate', () => {
+      if (!v.isConnected || v.seeking) return;
+      if (film) {
+        const i = cuts.findLastIndex((t) => t <= v.currentTime + 0.025);
+        if (i >= 0 && i !== selected) markShot(i);
+      } else {
+        const j = chapter.findLastIndex(([t]) => t <= v.currentTime + 0.04);
+        markChapter(Math.max(0, j));
+      }
+    });
+    v.addEventListener('error', () => {
+      if (!v.isConnected) return;
+      get('#film-error a').href = v.src;
+      get('#film-error').hidden = false;
+    });
+    const offset = film ? cuts[selected] : 0;
+    if (playNow) start(v, offset);
+    else if (offset) v.currentTime = offset;
+  }
+
+  const popover = get('#wlai-contact-detail');
+  function closeContact(restore = false) {
+    const previous = get('.w-contact[aria-expanded=true]');
+    if (!previous) return;
+    previous.setAttribute('aria-expanded', 'false');
+    previous.setAttribute('aria-pressed', 'false');
+    popover.hidden = true;
+    if (restore) previous.focus({ preventScroll: true });
+  }
+  function toggleContact(btn, n) {
+    const opening = popover.hidden || popover.dataset.pos !== String(n);
+    closeContact();
+    if (!opening) return;
+    btn.setAttribute('aria-expanded', 'true');
+    btn.setAttribute('aria-pressed', 'true');
+    popover.dataset.pos = n;
+    popover.setAttribute('aria-label', btn.querySelector('strong').textContent);
+    all('.w-code-body').forEach((item, i) => (item.hidden = n !== i));
+    popover.hidden = false;
+    popover.querySelector('.w-close').focus({ preventScroll: true });
+    popover.scrollIntoView({ block: 'nearest' });
+  }
+
+  // Keep existing bookmarks and browser history usable without a server-side router.
+  function route(playNow = false) {
+    closeContact();
+    stopSteps();
+    all('video').forEach((v) => v.pause());
+    player.replaceChildren();
+    get('#film-error').hidden = true;
+    const hash = location.hash.slice(1);
+    const reel = /^film-([1-6])$/.exec(hash);
+    const tab = titles.indexOf(hash);
+    const subtopic = ['assets', 'storyboard', 'versions', 'changelog'].includes(hash);
+    const page = reel ? 'film' : subtopic ? 'workflow' : Object.hasOwn(pages, hash) ? hash : '';
+    if (!page) section = Math.max(0, tab);
+    const head = get('.w-head');
+    head.classList.toggle('w-compact', Boolean(page));
+    get('.w-hero').hidden = Boolean(page);
+    home.hidden = Boolean(page);
+    details.hidden = !page;
+    if (!page) {
+      showColumn();
+      document.title = originalTitle;
+      return;
+    }
+    column.replaceChildren();
+    document.title = pages[page] + ' · WLai';
+    get('#page-title').textContent = pages[page];
+    all('.w-back [data-do=return]').forEach((link) => (link.href = '#' + titles[section]));
+    all('.page-section').forEach((p) => (p.hidden = p.id !== page));
+    all('.more a').forEach((a) => (a.hidden = a.hash === '#' + page));
+    player.hidden = !['film', 'editing', 'demo'].includes(page);
+    if (page === 'film') {
+      selected = Number(reel[1]) - 1;
+      player.innerHTML = watch();
+      openVideo(true, playNow);
+    } else if (page === 'demo') {
+      chapter = complete;
+      player.innerHTML = tutorial();
+      openVideo(false, playNow);
+    } else if (page === 'editing') {
+      step = 0;
+      player.innerHTML = editing();
+    }
+    window.scrollTo(0, 0);
+    get('#page-title').focus({ preventScroll: true });
+    if (subtopic) {
+      const part = document.getElementById(hash);
+      if (hash === 'changelog') part.open = true;
+      part.scrollIntoView();
+    }
+  }
+
+  function navigate(hash) {
+    const tabChange = !home.hidden && titles.includes(hash);
+    if (location.hash !== '#' + hash) history.pushState(null, '', '#' + hash);
+    route(true);
+    if (!tabChange || hash === 'top') window.scrollTo(0, 0);
+  }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!target.closest('.w-contact,.w-expand')) closeContact();
+    const anchor = target.closest('a[href^="#"]');
+    if (anchor) {
+      if (event.button || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+      event.preventDefault();
+      navigate(anchor.hash.slice(1));
+      return;
+    }
+    const btn = target.closest('button[data-do]');
+    if (!btn) return;
+    const [action, index] = btn.dataset.do.split(':'),
+      n = Number(index);
+    switch (action) {
+      case 'code':
+        toggleContact(btn, n);
+        return;
+      case 'close-code':
+        closeContact(true);
+        return;
+      case 'tab':
+        if (n !== section) {
+          history.pushState(null, '', '#' + titles[n]);
+          section = n;
+          showColumn();
+        }
+        return;
+      case 'shop':
+        shopStep = n;
+        showColumn();
+        break;
+      case 'region':
+        region = n;
+        showColumn();
+        break;
+      case 'version':
+        chapter = n ? brief : complete;
+        player.innerHTML = tutorial();
+        openVideo(false, true);
+        break;
+      case 'seek':
+        markChapter(n);
+        start(player.querySelector('video'), chapter[n][0]);
+        return;
+      case 'step':
+        stopSteps();
+        step = n;
+        player.innerHTML = editing();
+        break;
+      case 'auto':
+        autoplay();
+        break;
+      case 'next':
+      case 'reel': {
+        const j = action === 'next' ? (selected + 1) % list.length : n;
+        const v = get('.w-watch video');
+        if (!v) {
+          navigate('film-' + (j + 1));
+          return;
+        }
+        history.replaceState(null, '', '#film-' + (j + 1));
+        markShot(j);
+        start(v, cuts[j]);
+        return;
+      }
+      default:
+        return;
+    }
+    if (!event.detail) get('[data-do="' + btn.dataset.do + '"]')?.focus({ preventScroll: true });
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    if (!popover.hidden) closeContact(true);
+    else if (!details.hidden && !document.fullscreenElement) navigate(titles[section]);
+  });
+  window.addEventListener('hashchange', () => route());
   var shareCopy = document.getElementById('share-copy');
   var shareNative = document.getElementById('share-native');
   var shareUrl = document.getElementById('share-url');
@@ -50,11 +465,12 @@
     shareNative.hidden = false;
     shareNative.addEventListener('click', function () {
       shareStatus.textContent = '';
-      navigator.share({ title: document.title, url: shareUrl.value })
-        .catch(function (error) {
-          if (error.name !== 'AbortError') shareStatus.textContent = '系统分享不可用，请复制官网地址或下载二维码卡片。';
-        });
+      navigator.share({ title: document.title, url: shareUrl.value }).catch(function (error) {
+        if (error.name !== 'AbortError')
+          shareStatus.textContent = '系统分享不可用，请复制官网地址或下载二维码卡片。';
+      });
     });
   }
 
+  route();
 })();
