@@ -934,13 +934,11 @@ svg.icon {
   gap: 20px 16px;
 }
 .w-movie .w-poster {
-  aspect-ratio: 1.04;
+  aspect-ratio: 16 / 9;
   border-radius: calc(var(--w-round) - 2px);
   background: #18182a;
 }
-.w-movie .w-poster img,
-.w-movie .w-poster video {
-  object-position: 50% 24%;
+.w-movie .w-poster img {
   transition: transform 0.32s ease;
 }
 .w-movie .w-poster:after {
@@ -964,45 +962,71 @@ svg.icon {
   font-size: 16px;
   margin: 9px 0 3px;
 }
-.w-movie p,
-.w-copy {
-  white-space: pre-wrap;
-}
 .w-watch {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 2.45fr) minmax(0, 1fr);
   align-items: center;
-  gap: 28px;
+  gap: 24px;
   background: var(--w-pale);
   padding: 20px;
   border-radius: var(--w-round);
 }
+.w-screen {
+  position: relative;
+  min-width: 0;
+}
+.w-retry {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--w-round);
+  background: #040916ea;
+  padding: 12px;
+}
 .w-watch .w-video {
   width: 100%;
-  max-height: 430px;
-  aspect-ratio: 3/4;
+  max-height: none;
+  aspect-ratio: 16 / 9;
   background: #0d0f18;
   object-fit: contain;
 }
 .w-shotlist {
   display: grid;
-  gap: 8px;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .w-shotlist button {
-  aspect-ratio: 3/4;
-  align-items: stretch;
+  display: block;
+  position: relative;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 7px;
-  min-height: 40px;
   background: #121623;
 }
-.w-shotlist button img,
-.w-shotlist button video {
+.w-shotlist button img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 24%;
+}
+.w-shotlist button span {
+  position: absolute;
+  inset: auto 0 0;
+  background: linear-gradient(transparent, #010818ed);
+  color: white;
+  font-size: clamp(11px, 1.1cqw, 13px);
+  text-align: left;
+  padding: 14px 6px 4px;
+}
+@media (hover: hover) {
+  .w-shotlist button:hover img {
+    filter: brightness(1.18);
+  }
+}
+.w-shotlist button[aria-pressed='true'] span {
+  color: #a5eaff;
+  font-weight: 700;
 }
 .w-shotlist button[aria-pressed='true'] {
   box-shadow:
@@ -1099,21 +1123,6 @@ svg.icon {
   .w-promo {
     align-items: flex-start;
   }
-  .w-watch {
-    gap: 16px;
-    padding: 12px;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .w-watch .w-video {
-    aspect-ratio: 1;
-    max-height: 360px;
-  }
-  .w-shotlist {
-    max-width: 360px;
-  }
-  .w-shotlist button {
-    aspect-ratio: 1;
-  }
   .w-stage .w-steps {
     bottom: 9px;
     left: 8px;
@@ -1135,14 +1144,8 @@ svg.icon {
   .w-workgrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .w-movie .w-poster {
-    aspect-ratio: 0.88;
-  }
   .w-movie h3 {
     font-size: 15px;
-  }
-  .w-movie p.w-sub {
-    font-size: 12px;
   }
   .w-sel {
     gap: 6px;
@@ -1174,9 +1177,6 @@ svg.icon {
   }
   .w-video {
     aspect-ratio: 1.7;
-  }
-  .w-shotlist button {
-    aspect-ratio: 3/4;
   }
 }
 
@@ -1249,12 +1249,28 @@ svg.icon {
   width: 14px;
   height: 14px;
 }
-.w-watch .w-video {
-  aspect-ratio: 3/4;
+@container wlai (width < 915px) {
+  .w-watch {
+    gap: 16px;
+    padding: 12px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .w-shotlist {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
-@container wlai (width < 670px) {
-  .w-watch .w-video {
-    aspect-ratio: 1.05;
+@container wlai (width < 440px) {
+  .w-shotlist {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .w-movie .w-circle {
+    width: 26px;
+    left: 7px;
+    bottom: 7px;
+  }
+  .w-movie .w-time {
+    right: 6px;
+    bottom: 6px;
   }
 }
 
@@ -1725,11 +1741,6 @@ svg.icon {
 .w-films .w-sub {
   margin-top: 3px;
 }
-.w-film-start {
-  font-weight: 600;
-  color: var(--w-ink);
-  padding: 10px 0;
-}
 .w-movie .w-poster {
   box-shadow: 0 0 0 1px var(--w-line);
 }
@@ -1873,7 +1884,7 @@ svg.icon {
     background-color: var(--tint);
     color: #09152b;
   }
-  :is(.w-contact, .w-share, .w-alt, .w-faq-link, .w-film-start):hover {
+  :is(.w-contact, .w-share, .w-alt, .w-faq-link):hover {
     color: #8ddfff;
   }
   :is(.w-go, .w-mild, .w-action):hover {
@@ -2094,15 +2105,8 @@ svg.icon {
 .w-code-body a {
   padding: 5px;
 }
-.w-shotlist button {
-  min-width: 0;
-}
-.w-shotlist button img {
-  max-height: 100%;
-  min-width: 0;
-}
 .w-watch h2 {
-  margin: 12px 0 7px;
+  font-size: clamp(18px, 2cqw, 24px);
 }
 #details {
   background:
@@ -2360,14 +2364,8 @@ svg.icon {
   .more {
     gap: 0 14px;
   }
-  .w-watch .w-video {
-    aspect-ratio: 0.78;
-  }
-  .w-watch .w-line {
-    font-size: 13px;
-  }
   .w-shotlist {
-    gap: 6px;
+    gap: 10px;
   }
 }
 @media (max-width: 650px) {
