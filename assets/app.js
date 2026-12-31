@@ -173,7 +173,7 @@
       img('menu', '画布添加菜单', 'w-menu') +
         `<div class="w-route"><b>添加菜单</b>${icon('chevron-down')}<b>更多</b>${icon('chevron-down')}<b>带货视频</b></div>`,
       img('shot', '带货卡操作界面'),
-      `<video class="w-video" data-src="ad" src="${base}ad.mp4" controls muted playsinline preload="metadata" aria-label="商品短片示例"></video>`,
+      `<video class="w-video" data-src="ad" src="assets/太火爆了.mp4" controls playsinline preload="metadata" aria-label="商品短片《太火爆了》"></video>`,
     ];
     return `<section class="w-pad w-space">
       <div class="w-promo">${heading('视频', '带货')}${selectors(
@@ -184,7 +184,7 @@
       <div class="w-sell"><div class="w-stage">${illustration[n]}</div>
         <div class="w-space"><div><div class="w-lesson-number"><b>0${n + 1}</b><span></span>${content[0]}</div>
          <h3>${content[1]}</h3><p>${content[2]}</p></div>
-         ${n === 2 ? description('商品示例短片 · 6 秒 · 无声') : ''}
+         ${n === 2 ? description('商品示例短片《太火爆了》 · 30 秒') : ''}
          <div>${button('shop:' + ((n + 1) % 3), ['看操作步骤', '看成品视频', '返回功能入口'][n] + icon('arrow-right'), 'w-link')}</div>
         </div></div></section>`;
   }
