@@ -144,17 +144,26 @@
     return `<div class="w-watch">
       <div class="w-screen">
         <video class="w-video" controls playsinline preload="metadata" aria-label="${title}" poster="${filmPath(selected)}poster.webp"></video>
+        ${button('exit-fullscreen', icon('x'), 'w-exit', 'aria-label="退出全屏"')}
         <div class="w-retry" role="alert" hidden></div>
       </div>
-      <div class="w-space">
-        <div class="w-row"><h2 class="w-sectiontitle">${title}</h2><span class="w-tag">${duration}</span></div>
+      <div class="w-now w-row">
+        <div class="w-line"><h2 class="w-sectiontitle">${title}</h2><span class="w-tag">${duration}</span></div>
+        <div class="w-line">${button('fullscreen', '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg>全屏', 'w-link')}${button('next', '下一部' + icon('arrow-right'), 'w-link')}</div>
+      </div>
+      <aside class="w-library">
+        <div class="w-row"><strong>成片列表</strong><span>${two(selected + 1)} / ${two(films.length)}</span></div>
         <div class="w-shotlist" role="group" aria-label="选择成片">${films
           .map((item, i) =>
-            button('reel:' + i, poster(i) + `<span>${item.title}</span>`, '', pressed(i === selected)),
+            button(
+              'reel:' + i,
+              `<span class="w-thumb">${poster(i)}${i === selected ? '<i aria-hidden="true"></i>' : ''}</span><span class="w-shot-title">${item.title}<small>${item.duration}</small></span>`,
+              '',
+              pressed(i === selected),
+            ),
           )
           .join('')}</div>
-        <div class="w-row"><a class="w-mild" data-do="showcase" href="#films">全部成片</a>${button('next', '下一部' + icon('arrow-right'), 'w-link')}</div>
-      </div></div>`;
+      </aside></div>`;
   }
 
   function shop() {
@@ -282,6 +291,7 @@
 
   let stream = null;
   function closeFilm() {
+    document.body.classList.remove('w-theater');
     const v = player.querySelector('.w-watch video');
     if (!v) return;
     v.pause();
@@ -296,6 +306,9 @@
   function openFilm(playNow) {
     player.innerHTML = watch();
     const v = player.querySelector('video');
+    v.closest('.w-watch').style.setProperty('--still', 'url(' + JSON.stringify(v.poster) + ')');
+    v.addEventListener('playing', () => v.closest('.w-watch')?.classList.add('w-playing'));
+    v.addEventListener('pause', () => v.closest('.w-watch')?.classList.remove('w-playing'));
     const message = player.querySelector('.w-retry');
     const url = filmPath(selected) + 'index.m3u8';
     const Hls = window.Hls;
@@ -381,19 +394,22 @@
           : '';
     if (!page) section = Math.max(0, tab);
     if (reel) section = 2;
-    const head = get('.w-head');
-    head.classList.toggle('w-compact', Boolean(page));
-    get('.w-hero').hidden = Boolean(page);
+    const compact = Boolean(page) || section !== 0;
+    get('.w-head').classList.toggle('w-compact', compact);
+    get('.w-hero').hidden = compact;
     home.hidden = Boolean(page);
     details.hidden = !page;
     if (!page) {
+      delete details.dataset.page;
       showColumn();
-      if (section === 2) get('.w-nav').scrollIntoView({ block: 'start' });
+      window.scrollTo(0, 0);
       return;
     }
     column.replaceChildren();
     document.title = pages[page] + ' · WLai';
+    details.dataset.page = page;
     get('#page-title').textContent = pages[page];
+    get('.w-back a:first-child span').textContent = reel ? '全部成片' : '返回官网';
     all('.w-back [data-do=return]').forEach((link) => (link.href = '#' + titles[section]));
     all('.page-section').forEach((p) => (p.hidden = p.id !== page));
     all('.more a').forEach((a) => (a.hidden = a.hash === '#' + page));
@@ -420,10 +436,8 @@
   }
 
   function navigate(hash) {
-    const tabChange = !home.hidden && titles.includes(hash);
     if (location.hash !== '#' + hash) history.pushState(null, '', '#' + hash);
     route(true);
-    if ((!tabChange && hash !== 'films') || hash === 'top') window.scrollTo(0, 0);
   }
 
   document.addEventListener('click', (event) => {
@@ -449,9 +463,7 @@
         return;
       case 'tab':
         if (n !== section) {
-          history.pushState(null, '', '#' + titles[n]);
-          section = n;
-          showColumn();
+          navigate(titles[n]);
         }
         return;
       case 'shop':
@@ -479,6 +491,29 @@
       case 'auto':
         autoplay();
         break;
+      case 'exit-fullscreen':
+        document.body.classList.remove('w-theater');
+        get('.w-now [data-do=fullscreen]').focus({ preventScroll: true });
+        return;
+      case 'fullscreen': {
+        const v = get('.w-watch video');
+        const expand = v.requestFullscreen || v.webkitRequestFullscreen || v.webkitEnterFullscreen;
+        const fallback = () => {
+          if (v.isConnected) {
+            document.body.classList.add('w-theater');
+            get('.w-exit').focus({ preventScroll: true });
+          }
+        };
+        if (!expand) fallback();
+        else {
+          try {
+            Promise.resolve(expand.call(v)).catch(fallback);
+          } catch {
+            fallback();
+          }
+        }
+        return;
+      }
       case 'retry':
       case 'next':
       case 'reel': {
@@ -494,7 +529,8 @@
   });
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
-    if (!popover.hidden) closeContact(true);
+    if (document.body.classList.contains('w-theater')) document.body.classList.remove('w-theater');
+    else if (!popover.hidden) closeContact(true);
     else if (!details.hidden && !document.fullscreenElement) navigate(titles[section]);
   });
   window.addEventListener('hashchange', () => route());

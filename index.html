@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>WLai｜AI 视频导演工作台</title>
 <meta name="description" content="用 WLai 按场整理剧本、按集生成分镜，关联角色造型和道具，对着画面试听配乐。支持带货视频、音频剪辑与字幕校对。下载 Windows 和 macOS 版。">
 <meta name="theme-color" content="#030712">
@@ -14,10 +14,10 @@
 <meta property="og:image" content="https://duanjuju.github.io/app/assets/wlai-share-card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/wlai-mark.png">
-<link rel="stylesheet" href="assets/style.css?v=films-2">
+<link rel="stylesheet" href="assets/style.css?v=screen-3">
 <link rel="preload" href="assets/cinema/ai-cinema.webp" as="image" fetchpriority="high">
 <script defer src="assets/vendor/hls.js/hls.light.min.js?v=1.6.16"></script>
-<script defer src="assets/app.js?v=films-2"></script>
+<script defer src="assets/app.js?v=screen-3"></script>
 </head>
 <body id="top">
 <main id="wlai-cinema">
@@ -107,9 +107,9 @@
           </div>
         </footer>
       </div>
-      <div id="details" class="w-pad w-space">
+      <div id="details" class="w-pad w-space" hidden>
         <div class="w-row w-back">
-          <a href="#top" data-do="return" class="w-link"><svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-arrow-left"></use></svg>返回官网</a>
+          <a href="#top" data-do="return" class="w-link"><svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-arrow-left"></use></svg><span>返回官网</span></a>
           <h2 id="page-title" tabindex="-1"></h2>
           <a href="#top" data-do="return" class="w-close" aria-label="关闭详情"><svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-x"></use></svg></a>
         </div>
