@@ -80,18 +80,6 @@
   ];
   const filmPath = (i) => 'assets/films/' + two(i + 1) + '/';
   const poster = (i) => `<img src="${filmPath(i)}poster.webp" alt="">`;
-  const guides = [
-    {
-      t: '国内平台',
-      d: '发布前核对封面、画幅和素材授权，查看所选平台的 AI 内容标识要求。',
-      money: '在创作者中心查看可参加的收益计划，记录开通条件、结算周期和到账方式。',
-    },
-    {
-      t: '海外平台',
-      d: '按目标地区准备片名、简介和字幕，核对配乐授权范围与平台的合成内容披露要求。',
-      money: '在平台收益页面核对所在地区和账号的参与资格，确认结算币种和收款方式。',
-    },
-  ];
 
   function timeline(n = 0) {
     const vals = ['wide', 'bride', 'guest', 'group'];
@@ -106,7 +94,6 @@
   }
 
   let section = 0,
-    region = 0,
     shopStep = 0,
     step = 0,
     selected = 0,
@@ -189,28 +176,18 @@
         </div></div></section>`;
   }
 
-  function rules() {
-    const content = guides[region];
-    return `<section class="w-pad w-space">
-      <div class="w-promo">${heading('发布规则', '与收益')}${selectors(
-        guides.map((v) => v.t),
-        region,
-        'region',
-      )}</div>
-      <div class="w-guide"><div class="w-graphic">${img('earth')}<strong>${content.t}</strong></div>
-      <div class="w-docs"><div><h3>发布前检查</h3><p>${content.d}</p></div>
-      <div><h3>收益与结算</h3><p>${content.money}</p></div>
-      <span class="w-tip">具体条件以各平台最新公告为准。</span></div></div></section>`;
-  }
-
   function showColumn() {
-    document.title = section === 2 ? '成片展示 · WLai' : originalTitle;
+    document.title = section === 3 ? '发布规则与收益 · WLai' : section === 2 ? '成片展示 · WLai' : originalTitle;
     const old = column.querySelector('video');
     if (old) old.pause();
     all('.w-nav button').forEach((b, i) => b.setAttribute('aria-pressed', i === section));
     get('#lessons').hidden = section !== 0;
     column.hidden = section === 0;
-    column.innerHTML = section ? [null, shop, movies, rules][section]() : '';
+    if (section === 3) {
+      column.replaceChildren(publishingGuide);
+      return;
+    }
+    column.innerHTML = section ? [null, shop, movies][section]() : '';
     const ad = column.querySelector('video');
     if (ad) ad.play().catch(() => {});
   }
@@ -468,10 +445,6 @@
         return;
       case 'shop':
         shopStep = n;
-        showColumn();
-        break;
-      case 'region':
-        region = n;
         showColumn();
         break;
       case 'version':
