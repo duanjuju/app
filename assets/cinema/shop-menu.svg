@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="224" height="310" viewBox="0 0 224 310">
+  <title>添加菜单，展开更多后选择带货视频</title>
+  <defs>
+    <linearGradient id="selection">
+      <stop stop-color="#174868"/>
+      <stop offset="1" stop-color="#243762"/>
+    </linearGradient>
+  </defs>
+  <rect x=".5" y=".5" width="223" height="309" rx="15" fill="#111d30" stroke="#425676"/>
+  <path d="M14 51H210" stroke="#32435d"/>
+  <rect x="11" y="62" width="202" height="43" rx="8" fill="#21324b"/>
+  <rect x="11" y="254" width="202" height="44" rx="8" fill="url(#selection)" stroke="#68cfff"/>
+  <g font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="16" fill="#c3d1e6">
+    <text x="23" y="33" font-weight="600" fill="#f3f8ff">添加菜单</text>
+    <text x="61" y="90" font-weight="600" fill="#f3f8ff">更多</text>
+    <text x="61" y="138">上传</text>
+    <text x="61" y="186">3D 模型</text>
+    <text x="61" y="234">全景图</text>
+    <text x="61" y="282" fill="#a1edff" font-weight="700">带货视频</text>
+  </g>
+  <g stroke="#b5cae6" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M181 87l6 -6 6 6"/>
+    <path d="M27 84h.1M34 84h.1M41 84h.1" stroke-width="3.4"/>
+    <path d="M26 135v4h16v-4M34 136v-13m-6 6 6-6 6 6"/>
+    <path d="M34 170l9 5v10l-9 5-9-5v-10zM25 175l9 5 9-5m-9 5v10" stroke-dasharray="3.2 3.2"/>
+    <ellipse cx="34" cy="228" rx="10" ry="5"/>
+    <path d="M34 221v14m-3-3 3 3 3-3"/>
+    <g stroke="#9ceaff">
+      <path d="M34 266l9 5v10l-9 5-9-5v-10zM25 271l9 5 9-5m-9 5v10M29.5 273.5l9-5"/>
+    </g>
+  </g>
+  <path d="M175 278l6 19 3.5-7 7.5 8 4-4-8-7.5 7-3.5z" fill="white" stroke="#0b1831" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

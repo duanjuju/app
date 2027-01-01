@@ -70,13 +70,25 @@
     ['导出成片', '导出', '完整播放一遍，确认画幅、声音和字幕。点击「导出」，选择分辨率和保存位置。'],
   ];
   const commerce = [
-    ['功能入口', '在哪里找到带货视频？', '在画布空白处打开添加菜单，展开「更多」，点击「带货视频」。'],
-    [
-      '操作步骤',
-      '把商品图和口播放在一起',
-      '把商品图拖进「道具」，填入「带货文案」，再添加主播、声音和场景。检查口播与动作后点击「生成」。',
-    ],
-    ['成品视频', '看一条商品短片', '生成完成后，从卡片左侧的「视频预览」检查商品细节和口播节奏。'],
+    {
+      label: '功能入口',
+      title: heading('添加', '带货视频卡'),
+      copy: '<p>右键点击画布空白处，打开添加菜单。<br>展开「更多」，选择「带货视频」。</p><p>在同一张卡里添加商品图、文案、主播和声音。</p>',
+    },
+    {
+      label: '操作步骤',
+      title: heading('制作', '口播视频'),
+      copy: `<ol>
+        <li>将商品图拖入「道具」，选主播、声音和场景。</li>
+        <li>在「带货文案」里写下主播要说的话。</li>
+        <li>点「生成」，AI 会先复核台词和动作。</li>
+      </ol>`,
+    },
+    {
+      label: '成品视频',
+      title: '<h2>《太火爆了》</h2>',
+      copy: '<p>商品口播示例 · 30 秒</p><p>在卡片左侧预览成片，检查商品细节和口播节奏。改完文案，可以再生成一版对比。</p>',
+    },
   ];
   const filmPath = (i) => 'assets/films/' + two(i + 1) + '/';
   const poster = (i) => `<img src="${filmPath(i)}poster.webp" alt="">`;
@@ -154,26 +166,36 @@
   }
 
   function shop() {
-    const n = shopStep,
-      content = commerce[n];
-    const illustration = [
-      img('menu', '画布添加菜单', 'w-menu') +
-        `<div class="w-route"><b>添加菜单</b>${icon('chevron-down')}<b>更多</b>${icon('chevron-down')}<b>带货视频</b></div>`,
-      img('shot', '带货卡操作界面'),
-      `<video class="w-video" data-src="ad" src="assets/太火爆了.mp4" controls playsinline preload="metadata" aria-label="商品短片《太火爆了》"></video>`,
+    const { title, copy } = commerce[shopStep];
+    const tabs = commerce
+      .map(({ label }, i) =>
+        button('shop:' + i, `<span aria-hidden="true">${two(i + 1)}</span>${label}`, '', pressed(i === shopStep)),
+      )
+      .join('');
+    const next = [
+      button('shop:1', '看操作步骤' + icon('arrow-right'), 'w-action'),
+      button('shop:2', play + '看成品视频', 'w-action'),
+      button('shop:0', icon('arrow-left') + '返回功能入口', 'w-mild'),
     ];
-    return `<section class="w-pad w-space">
-      <div class="w-promo">${heading('视频', '带货')}${selectors(
-        commerce.map((item) => item[0]),
-        n,
-        'shop',
-      )}</div>
-      <div class="w-sell"><div class="w-stage">${illustration[n]}</div>
-        <div class="w-space"><div><div class="w-lesson-number"><b>0${n + 1}</b><span></span>${content[0]}</div>
-         <h3>${content[1]}</h3><p>${content[2]}</p></div>
-         ${n === 2 ? description('商品示例短片《太火爆了》 · 30 秒') : ''}
-         <div>${button('shop:' + ((n + 1) % 3), ['看操作步骤', '看成品视频', '返回功能入口'][n] + icon('arrow-right'), 'w-link')}</div>
-        </div></div></section>`;
+    const wire = `<svg class="w-shop-wire" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 100 C55 100 45 0 100 0" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    </svg>`;
+    const visual = [
+      button('shop:1', `<img src="${base}shop-menu.svg" alt="添加菜单中的更多和带货视频">`, 'w-shop-menu', 'aria-label="选择带货视频，查看操作步骤"') +
+        wire + button('shop:2', img('shop-poster') + `<span>${play}</span><small>00:30</small>`, 'w-shop-poster', 'aria-label="播放成片《太火爆了》，30 秒"'),
+      `<div class="w-shop-card">
+        ${img('shot', '带货视频卡界面，右上方选择素材，下方填写带货文案，右下角生成视频')}
+        <span aria-hidden="true">1</span><span aria-hidden="true">2</span><span aria-hidden="true">3</span>
+      </div>`,
+      `<div class="w-shop-source">${img('shot', '带货视频卡示例')}${icon('arrow-right')}</div>
+       <video data-src="ad" src="assets/太火爆了.mp4" poster="${base}shop-poster.webp" controls playsinline preload="metadata" aria-label="商品短片《太火爆了》"></video>`,
+    ];
+    return `<section class="w-shop" aria-label="带货视频教程">
+      <div class="w-shop-tabs" role="group" aria-label="教程步骤">${tabs}</div>
+      <div class="w-shop-visual">${visual[shopStep]}</div>
+      <div class="w-shop-info" aria-live="polite">${title}${copy}</div>
+      <div class="w-shop-actions">${next[shopStep]}</div>
+    </section>`;
   }
 
   function showColumn() {
@@ -444,8 +466,11 @@
         }
         return;
       case 'shop':
+        if (shopStep === n) return;
         shopStep = n;
         showColumn();
+        get('.w-shop-tabs').scrollIntoView({ block: 'nearest' });
+        get('.w-shop-visual').scrollIntoView({ block: 'nearest' });
         break;
       case 'version':
         chapter = n ? brief : complete;
