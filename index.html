@@ -14,13 +14,13 @@
 <meta property="og:image" content="https://duanjuju.github.io/app/assets/wlai-share-card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/wlai-mark.png">
-<link rel="stylesheet" href="assets/style.css?v=screen-3">
-<link rel="stylesheet" href="assets/shop.css?v=1">
+<link rel="stylesheet" href="assets/style.css?v=playback-2">
+<link rel="stylesheet" href="assets/shop.css?v=playback-2">
 <link rel="stylesheet" href="assets/publishing.css?v=1">
 <link rel="preload" href="assets/cinema/ai-cinema.webp" as="image" fetchpriority="high">
 <script defer src="assets/vendor/hls.js/hls.light.min.js?v=1.6.16"></script>
 <script defer src="assets/publishing.js?v=1"></script>
-<script defer src="assets/app.js?v=publishing-1-shop-2"></script>
+<script defer src="assets/app.js?v=playback-2"></script>
 </head>
 <body id="top">
 <main id="wlai-cinema">
@@ -117,7 +117,6 @@
           <a href="#top" data-do="return" class="w-close" aria-label="关闭详情"><svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-x"></use></svg></a>
         </div>
         <div id="player" class="w-space" hidden></div>
-        <p id="film-error" role="alert" hidden>视频暂时无法播放，请稍后重试或<a href="assets/tutorial.mp4">打开原视频</a>。</p>
         <section class="page-section" id="download">
     <h2><span id="ver">v1.0.0</span></h2>
     <div class="grid">
@@ -215,9 +214,19 @@
           <a href="#demo">初级教程</a><a href="#workflow">新功能</a><a href="#download">下载 WLai</a><a href="#share-card">分享官网</a><a href="#faq">常见问题</a>
         </nav>
       </div>
-      <noscript>
-        <p class="w-pad"><a id="demo" href="assets/tutorial.mp4">观看完整教程</a> · 请开启 JavaScript 观看成片、跳转章节和体验剪辑演示。</p>
-      </noscript>
+      <nav id="video-links" aria-label="直接观看视频">
+        <h2 id="demo">视频教程</h2>
+        <a href="assets/tutorial-lite.mp4">完整教程</a>
+        <a href="assets/cinema/demo-lite.mp4">快速看</a>
+        <a href="assets/shop-lite.mp4">带货短片《太火爆了》</a>
+        <h2 id="films">画布成片</h2>
+        <a href="assets/films/01/film.mp4">冰上打手</a>
+        <a href="assets/films/02/film.mp4">棒球</a>
+        <a href="assets/films/03/film.mp4">别太快把握遗忘</a>
+        <a href="assets/films/04/film.mp4">迟来的重逢</a>
+        <a href="assets/films/05/film.mp4">机甲</a>
+        <a href="assets/films/06/film.mp4">如愿</a>
+      </nav>
     </div>
   </div>
 </main>

@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const get = (s) => document.querySelector(s);
-  const all = (s) => document.querySelectorAll(s);
+  const all = (s) => Array.from(document.querySelectorAll(s));
   const home = get('#home'),
     column = get('#column'),
     details = get('#details'),
@@ -26,9 +26,10 @@
   const heading = (first, second) => `<h2 class="w-sectiontitle">${first}<span>${second}</span></h2>`;
   const selectors = (data, index, action) =>
     `<div class="w-sel">${data.map((item, i) => button(action + ':' + i, item, '', pressed(i === index))).join('')}</div>`;
-  const video = (src, label, poster) =>
-    `<video class="w-video" controls playsinline preload="metadata" src="${src}" aria-label="${label}" poster="${base}${poster}.webp"></video>`;
-  const two = (n) => String(n).padStart(2, '0');
+  const video = (label, poster, ad = false) =>
+    `<video ${ad ? 'data-src="ad"' : 'class="w-video"'} controls playsinline webkit-playsinline x5-playsinline preload="metadata" aria-label="${label}" poster="${poster}.webp"></video>
+     <div class="w-retry" role="status" hidden></div>`;
+  const two = (n) => (n < 10 ? '0' : '') + n;
   const timestamp = (t) => two(Math.floor(t / 60)) + ':' + two(Math.floor(t % 60));
 
   const brief = [
@@ -132,8 +133,8 @@
             `<div class="w-poster">${poster(i)}<span class="w-circle">${play}</span><span class="w-time">${duration}</span></div>
            <h3>${title}</h3>`,
             'w-movie',
-            `aria-label="播放${title}，${duration}"`,
-          ),
+            `aria-label="播放${title}，${duration}"`
+          )
         )
         .join('')}</div></section>`;
   }
@@ -142,9 +143,8 @@
     const { title, duration } = films[selected];
     return `<div class="w-watch">
       <div class="w-screen">
-        <video class="w-video" controls playsinline preload="metadata" aria-label="${title}" poster="${filmPath(selected)}poster.webp"></video>
+        ${video(title, filmPath(selected) + 'poster')}
         ${button('exit-fullscreen', icon('x'), 'w-exit', 'aria-label="退出全屏"')}
-        <div class="w-retry" role="alert" hidden></div>
       </div>
       <div class="w-now w-row">
         <div class="w-line"><h2 class="w-sectiontitle">${title}</h2><span class="w-tag">${duration}</span></div>
@@ -158,8 +158,8 @@
               'reel:' + i,
               `<span class="w-thumb">${poster(i)}${i === selected ? '<i aria-hidden="true"></i>' : ''}</span><span class="w-shot-title">${item.title}<small>${item.duration}</small></span>`,
               '',
-              pressed(i === selected),
-            ),
+              pressed(i === selected)
+            )
           )
           .join('')}</div>
       </aside></div>`;
@@ -169,7 +169,7 @@
     const { title, copy } = commerce[shopStep];
     const tabs = commerce
       .map(({ label }, i) =>
-        button('shop:' + i, `<span aria-hidden="true">${two(i + 1)}</span>${label}`, '', pressed(i === shopStep)),
+        button('shop:' + i, `<span aria-hidden="true">${two(i + 1)}</span>${label}`, '', pressed(i === shopStep))
       )
       .join('');
     const next = [
@@ -188,11 +188,11 @@
         <span aria-hidden="true">1</span><span aria-hidden="true">2</span><span aria-hidden="true">3</span>
       </div>`,
       `<div class="w-shop-source">${img('shot', '带货视频卡示例')}${icon('arrow-right')}</div>
-       <video data-src="ad" src="assets/太火爆了.mp4" poster="${base}shop-poster.webp" controls playsinline preload="metadata" aria-label="商品短片《太火爆了》"></video>`,
+       ${video('商品短片《太火爆了》', base + 'shop-poster', true)}`,
     ];
     return `<section class="w-shop" aria-label="带货视频教程">
       <div class="w-shop-tabs" role="group" aria-label="教程步骤">${tabs}</div>
-      <div class="w-shop-visual">${visual[shopStep]}</div>
+      <div class="w-shop-visual${shopStep === 2 ? ' w-shop-film' : ''}">${visual[shopStep]}</div>
       <div class="w-shop-info" aria-live="polite">${title}${copy}</div>
       <div class="w-shop-actions">${next[shopStep]}</div>
     </section>`;
@@ -200,25 +200,27 @@
 
   function showColumn() {
     document.title = section === 3 ? '发布规则与收益 · WLai' : section === 2 ? '成片展示 · WLai' : originalTitle;
-    const old = column.querySelector('video');
-    if (old) old.pause();
+    closeVideo();
     all('.w-nav button').forEach((b, i) => b.setAttribute('aria-pressed', i === section));
     get('#lessons').hidden = section !== 0;
     column.hidden = section === 0;
     if (section === 3) {
-      column.replaceChildren(publishingGuide);
+      column.textContent = '';
+      column.appendChild(publishingGuide);
       return;
     }
     column.innerHTML = section ? [null, shop, movies][section]() : '';
     const ad = column.querySelector('video');
-    if (ad) ad.play().catch(() => {});
+    if (ad) openVideo(ad, true, {
+      mp4: 'assets/太火爆了.mp4?v=2', lite: 'assets/shop-lite.mp4', webm: 'assets/shop.webm',
+    });
   }
 
   function tutorial() {
     const full = chapter === complete;
     return (
       selectors(['完整教程 · 08:37', '快速看 · 00:30'], full ? 0 : 1, 'version') +
-      video(full ? 'assets/tutorial.mp4' : base + 'demo.mp4', 'WLai 初级教程', 'camera') +
+      video('WLai 初级教程', base + 'camera') +
       `<div class="w-stepinfo" aria-live="polite"><b></b><p></p></div>
         <div class="w-chapters">${chapter.map(([t, name], i) => button('seek:' + i, `<small>${timestamp(t)}</small>${name}`)).join('')}</div>
         <div class="w-row"><a class="w-link" data-do="learn:1" href="#editing">剪映实操${icon('arrow-right')}</a><a class="w-mild" href="#films">${play}看成片</a></div>`
@@ -264,89 +266,197 @@
     player.innerHTML = editing();
   }
 
-  function start(v, time = 0) {
-    if (time > 0 || v.currentTime > 0) v.currentTime = time;
-    v.play().catch(() => {
-      /* Native controls remain available on devices blocking autoplay. */
-    });
-  }
-
   function openTutorial(playNow) {
     const v = player.querySelector('video');
-    get('#film-error').hidden = true;
+    const path = chapter === complete ? 'assets/tutorial' : base + 'demo';
     markChapter(0);
     v.addEventListener('timeupdate', () => {
-      if (!v.isConnected || v.seeking) return;
-      const j = chapter.findLastIndex(([t]) => t <= v.currentTime + 0.04);
-      markChapter(Math.max(0, j));
+      if (!player.contains(v) || v.seeking) return;
+      let j = chapter.length - 1;
+      while (j > 0 && chapter[j][0] > v.currentTime + 0.04) j--;
+      markChapter(j);
     });
-    v.addEventListener('error', () => {
-      if (!v.isConnected) return;
-      get('#film-error a').href = v.src;
-      get('#film-error').hidden = false;
-    });
-    if (playNow) start(v);
-  }
-
-  let stream = null;
-  function closeFilm() {
-    document.body.classList.remove('w-theater');
-    const v = player.querySelector('.w-watch video');
-    if (!v) return;
-    v.pause();
-    if (stream) {
-      stream.destroy();
-      stream = null;
-    }
-    v.removeAttribute('src');
-    v.load();
+    openVideo(v, playNow, { mp4: path + '.mp4', lite: path + '-lite.mp4', webm: path + '.webm' });
   }
 
   function openFilm(playNow) {
     player.innerHTML = watch();
     const v = player.querySelector('video');
-    v.closest('.w-watch').style.setProperty('--still', 'url(' + JSON.stringify(v.poster) + ')');
-    v.addEventListener('playing', () => v.closest('.w-watch')?.classList.add('w-playing'));
-    v.addEventListener('pause', () => v.closest('.w-watch')?.classList.remove('w-playing'));
-    const message = player.querySelector('.w-retry');
-    const url = filmPath(selected) + 'index.m3u8';
-    const Hls = window.Hls;
-    const native = v.canPlayType('application/vnd.apple.mpegurl');
-    const fail = () => {
-      if (!v.isConnected) return;
-      message.innerHTML = '视频加载失败，' + button('retry', '重新播放', 'w-link');
-      message.hidden = false;
-    };
-    if (native && (navigator.vendor === 'Apple Computer, Inc.' || !Hls?.isSupported())) {
-      v.addEventListener('error', fail);
-      v.src = url;
-    } else if (Hls?.isSupported()) {
-      const hls = new Hls({
-        maxBufferLength: 12,
-        maxMaxBufferLength: 18,
-        maxBufferSize: 4 * 1024 * 1024,
-        backBufferLength: 12,
-      });
-      stream = hls;
-      let recovered = false;
-      hls.on(Hls.Events.ERROR, (_, data) => {
-        if (!data.fatal || hls !== stream) return;
-        if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !recovered) {
-          recovered = true;
-          hls.recoverMediaError();
-          return;
-        }
-        closeFilm();
-        fail();
-      });
-      hls.loadSource(url);
-      hls.attachMedia(v);
-    } else {
-      message.textContent = '当前浏览器无法播放此视频，请用新版 Chrome、Edge 或 Safari 打开。';
-      message.hidden = false;
-      return;
+    const watchBox = v.closest('.w-watch');
+    watchBox.style.setProperty('--still', 'url(' + JSON.stringify(v.poster) + ')');
+    v.addEventListener('playing', () => watchBox.classList.add('w-playing'));
+    v.addEventListener('pause', () => watchBox.classList.remove('w-playing'));
+    const path = filmPath(selected);
+    openVideo(v, playNow, { playlist: path + 'index.m3u8', mp4: path + 'film.mp4', webm: path + 'film.webm' });
+  }
+
+  let playback = null;
+  function closeVideo() {
+    document.body.classList.remove('w-theater');
+    if (playback) playback.close();
+    playback = null;
+  }
+
+  function openVideo(v, playNow, { playlist, mp4, lite, webm }) {
+    const message = v.nextElementSibling;
+    const supportsWebm = v.canPlayType('video/webm; codecs="vp8, vorbis"');
+    const supportsAvc = v.canPlayType('video/mp4; codecs="avc1.4D401F, mp4a.40.2"');
+    const sources = [mp4];
+    if (lite) sources.push(lite);
+    if (supportsWebm) {
+      if (supportsAvc) sources.push(webm);
+      else sources.unshift(webm);
     }
-    if (playNow) start(v);
+    // Local files can play directly even when the browser blocks HLS playlist requests.
+    if (playlist && location.protocol !== 'file:' && (supportsAvc || !supportsWebm)) sources.unshift(playlist);
+
+    let index = -1;
+    let stream = null;
+    let wantsPlay = playNow;
+    let pendingTime = null;
+    let timeout;
+    let attempt = 0;
+    let closed = false;
+
+    function release() {
+      attempt++;
+      clearTimeout(timeout);
+      if (stream) {
+        const oldStream = stream;
+        stream = null;
+        oldStream.destroy();
+      }
+    }
+
+    // Some WebViews accept a source but stop delivering frames without an error.
+    function monitor() {
+      clearTimeout(timeout);
+      if (closed || !wantsPlay || document.hidden || v.ended) return;
+      const time = v.currentTime;
+      timeout = setTimeout(() => {
+        if (closed || !wantsPlay || document.hidden || v.ended) return;
+        if (v.paused) promptPlay();
+        else if (v.currentTime === time) fallback();
+        else monitor();
+      }, 12000);
+    }
+
+    function promptPlay() {
+      clearTimeout(timeout);
+      wantsPlay = false;
+      message.innerHTML = button('play-video', play + '点击播放', 'w-link');
+      message.hidden = false;
+    }
+
+    function seek() {
+      if (pendingTime === null || !v.readyState) return;
+      try {
+        v.currentTime = pendingTime;
+        pendingTime = null;
+      } catch (error) {
+        // Some WebViews expose metadata before accepting a seek. Retry on canplay.
+        if (v.readyState >= 3) pendingTime = null;
+      }
+    }
+
+    function start(time) {
+      if (typeof time === 'number') pendingTime = time;
+      wantsPlay = true;
+      if (index >= sources.length) return load(0);
+      message.hidden = true;
+      seek();
+      monitor();
+      const current = attempt;
+      const rejected = (error) => {
+        if (current !== attempt || !wantsPlay) return;
+        if ((error && error.name === 'NotSupportedError') || v.error) fallback();
+        else if (v.paused) promptPlay();
+      };
+      try {
+        const promise = v.play();
+        if (promise && promise.catch) promise.catch(rejected);
+      } catch (error) {
+        rejected(error);
+      }
+    }
+
+    function fallback() {
+      if (closed || index >= sources.length) return;
+      if (pendingTime === null && v.currentTime > 0) pendingTime = v.currentTime;
+      load(index + 1);
+    }
+
+    function load(next) {
+      release();
+      index = next;
+      if (index >= sources.length) {
+        wantsPlay = false;
+        v.pause();
+        message.innerHTML = '视频加载失败' + button('retry', '重试', 'w-link') +
+          `<a class="w-link" href="${mp4}">打开原视频</a>`;
+        message.hidden = false;
+        return;
+      }
+      const url = sources[index];
+      message.hidden = true;
+      if (url === playlist) {
+        const Hls = window.Hls;
+        const native = v.canPlayType('application/vnd.apple.mpegurl') || v.canPlayType('application/x-mpegURL');
+        try {
+          if (native && (navigator.vendor === 'Apple Computer, Inc.' || !Hls || !Hls.isSupported())) {
+            v.src = url;
+          } else if (Hls && Hls.isSupported()) {
+            const hls = new Hls({
+              maxBufferLength: 12,
+              maxMaxBufferLength: 18,
+              maxBufferSize: 4 * 1024 * 1024,
+              backBufferLength: 12,
+            });
+            stream = hls;
+            hls.on(Hls.Events.ERROR, (_, data) => {
+              if (data.fatal && hls === stream) fallback();
+            });
+            hls.loadSource(url);
+            hls.attachMedia(v);
+          } else return fallback();
+        } catch (error) {
+          return fallback();
+        }
+      } else {
+        v.src = url;
+        v.load();
+      }
+      if (wantsPlay && index === next) start();
+    }
+
+    v.addEventListener('loadedmetadata', seek);
+    v.addEventListener('canplay', seek);
+    v.addEventListener('error', fallback);
+    v.addEventListener('play', () => {
+      wantsPlay = true;
+      message.hidden = true;
+      monitor();
+    });
+    v.addEventListener('playing', monitor);
+    v.addEventListener('waiting', monitor);
+    v.addEventListener('pause', () => {
+      if (!v.paused || v.error) return;
+      clearTimeout(timeout);
+      wantsPlay = false;
+    });
+    document.addEventListener('visibilitychange', monitor);
+    playback = {
+      start,
+      close() {
+        closed = true;
+        document.removeEventListener('visibilitychange', monitor);
+        release();
+        v.pause();
+        v.removeAttribute('src');
+        v.load();
+      },
+    };
+    load(0);
   }
 
   const popover = get('#wlai-contact-detail');
@@ -376,19 +486,17 @@
   function route(playNow = false) {
     closeContact();
     stopSteps();
-    closeFilm();
-    all('video').forEach((v) => v.pause());
-    player.replaceChildren();
-    get('#film-error').hidden = true;
+    closeVideo();
+    player.textContent = '';
     const hash = location.hash.slice(1);
     const reel = /^film-([1-6])$/.exec(hash);
     const tab = titles.indexOf(hash);
-    const subtopic = ['assets', 'storyboard', 'versions', 'changelog'].includes(hash);
+    const subtopic = ['assets', 'storyboard', 'versions', 'changelog'].indexOf(hash) !== -1;
     const page = reel
       ? 'film'
       : subtopic
         ? 'workflow'
-        : hash !== 'film' && Object.hasOwn(pages, hash)
+        : hash !== 'film' && Object.prototype.hasOwnProperty.call(pages, hash)
           ? hash
           : '';
     if (!page) section = Math.max(0, tab);
@@ -404,7 +512,7 @@
       window.scrollTo(0, 0);
       return;
     }
-    column.replaceChildren();
+    column.textContent = '';
     document.title = pages[page] + ' · WLai';
     details.dataset.page = page;
     get('#page-title').textContent = pages[page];
@@ -412,7 +520,7 @@
     all('.w-back [data-do=return]').forEach((link) => (link.href = '#' + titles[section]));
     all('.page-section').forEach((p) => (p.hidden = p.id !== page));
     all('.more a').forEach((a) => (a.hidden = a.hash === '#' + page));
-    player.hidden = !['film', 'editing', 'demo'].includes(page);
+    player.hidden = ['film', 'editing', 'demo'].indexOf(page) === -1;
     if (page === 'film') {
       selected = Number(reel[1]) - 1;
       document.title = films[selected].title + ' · WLai';
@@ -473,13 +581,14 @@
         get('.w-shop-visual').scrollIntoView({ block: 'nearest' });
         break;
       case 'version':
+        closeVideo();
         chapter = n ? brief : complete;
         player.innerHTML = tutorial();
         openTutorial(true);
         break;
       case 'seek':
         markChapter(n);
-        start(player.querySelector('video'), chapter[n][0]);
+        playback.start(chapter[n][0]);
         return;
       case 'step':
         stopSteps();
@@ -497,7 +606,7 @@
         const v = get('.w-watch video');
         const expand = v.requestFullscreen || v.webkitRequestFullscreen || v.webkitEnterFullscreen;
         const fallback = () => {
-          if (v.isConnected) {
+          if (player.contains(v)) {
             document.body.classList.add('w-theater');
             get('.w-exit').focus({ preventScroll: true });
           }
@@ -506,16 +615,19 @@
         else {
           try {
             Promise.resolve(expand.call(v)).catch(fallback);
-          } catch {
+          } catch (error) {
             fallback();
           }
         }
         return;
       }
       case 'retry':
+      case 'play-video':
+        playback.start();
+        return;
       case 'next':
       case 'reel': {
-        const j = action === 'retry' ? selected : action === 'next' ? (selected + 1) % films.length : n;
+        const j = action === 'next' ? (selected + 1) % films.length : n;
         if (get('.w-watch')) history.replaceState(null, '', '#film-' + (j + 1));
         navigate('film-' + (j + 1));
         return;
@@ -523,7 +635,10 @@
       default:
         return;
     }
-    if (!event.detail) get('[data-do="' + btn.dataset.do + '"]')?.focus({ preventScroll: true });
+    if (!event.detail) {
+      const current = get('[data-do="' + btn.dataset.do + '"]');
+      if (current) current.focus({ preventScroll: true });
+    }
   });
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
@@ -538,14 +653,18 @@
   var shareStatus = document.getElementById('share-status');
   if (shareUrl && shareStatus && shareCopy) {
     shareCopy.hidden = false;
-    shareCopy.addEventListener('click', async function () {
-      try {
-        await navigator.clipboard.writeText(shareUrl.value);
-        shareStatus.textContent = '官网地址已复制。';
-      } catch (error) {
+    shareCopy.addEventListener('click', function () {
+      function selectUrl() {
         shareUrl.focus();
         shareUrl.select();
         shareStatus.textContent = '已选中官网地址，请手动复制。';
+      }
+      try {
+        navigator.clipboard.writeText(shareUrl.value).then(() => {
+          shareStatus.textContent = '官网地址已复制。';
+        }, selectUrl);
+      } catch (error) {
+        selectUrl();
       }
     });
   }
@@ -561,4 +680,5 @@
   }
 
   route();
+  get('#video-links').hidden = true;
 })();

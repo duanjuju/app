@@ -628,14 +628,32 @@ svg.icon {
   flex-wrap: wrap;
 }
 .w-retry {
-  position: absolute;
-  inset: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  border-radius: var(--w-round);
-  background: #040916ea;
-  padding: 12px;
+  background: #040916;
+  color: white;
+  padding: 4px 8px;
+}
+.w-retry .w-link,
+#video-links a {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 12px;
+  min-height: 44px;
+  color: #9de3ff;
+}
+.w-screen .w-retry,
+.w-shop-film .w-retry {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+#video-links {
+  padding: 16px;
 }
 .w-guide {
   display: grid;
@@ -2502,6 +2520,16 @@ body {
     0 0 0 1px #abcaff2e,
     0 10px 24px #02061338;
 }
+@supports not (aspect-ratio: 16/9) {
+  .w-movie .w-poster {
+    height: 0;
+    padding-top: 56.25%;
+  }
+  .w-movie .w-poster img {
+    left: 0;
+    top: 0;
+  }
+}
 .w-movie .w-poster:after {
   background:
     linear-gradient(0deg, #020812f2, transparent 54%), linear-gradient(33deg, #0309216b, transparent 60%);
@@ -2724,6 +2752,36 @@ body {
   box-shadow:
     0 0 0 1px #e1efff1a,
     0 12px 52px #0005;
+}
+@supports not (width: 1cqw) {
+  #wlai-cinema .w-site {
+    --w-pad: 16px;
+    --w-round: 8px;
+  }
+  #column .w-movie {
+    --inset: 10px;
+    font-size: 15px;
+  }
+  .w-movie .w-circle {
+    height: 2.1em;
+  }
+  .w-watch {
+    display: block;
+  }
+  .w-workgrid {
+    gap: 12px;
+  }
+  @media (max-width: 700px) {
+    .w-workgrid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .w-nav button {
+      min-height: 44px;
+    }
+    .w-nav button svg.icon {
+      display: none;
+    }
+  }
 }
 .w-library {
   grid-column: 2;
