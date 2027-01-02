@@ -1,6 +1,7 @@
 // Keep the selected platform when the site's other columns replace this section.
-const publishingGuide = (() => {
-  'use strict';
+let publishingGuideCache;
+function publishingGuide() {
+  if (publishingGuideCache) return publishingGuideCache;
 
   function rates(label, headers, rows) {
     return `<table aria-label="${label}">
@@ -147,7 +148,7 @@ const publishingGuide = (() => {
     <div class="pub-banner">
       <div>
         <h2>发布规则<span>与收益</span></h2>
-        <p>收益仅供参考，以平台公告和合同为准。</p>
+        <p>收益仅供参考，以平台公告和合同为准。内容最后整理于 2027 年 1 月。</p>
       </div>
       <div class="pub-regions" role="group" aria-label="发行地区">
         <button type="button" data-region="cn" aria-pressed="true">国内平台</button>
@@ -238,5 +239,6 @@ const publishingGuide = (() => {
   });
 
   display(selected);
-  return guide;
-})();
+  publishingGuideCache = guide;
+  return publishingGuideCache;
+}

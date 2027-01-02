@@ -130,7 +130,7 @@
     },
   ];
   const filmPath = (i) => 'assets/films/' + two(i + 1) + '/';
-  const poster = (i) => `<img src="${filmPath(i)}poster.webp" alt="">`;
+  const poster = (i) => `<img src="${filmPath(i)}poster.webp" width="854" height="480" alt="">`;
 
   function timeline(n = 0) {
     const vals = ['wide', 'bride', 'guest', 'group'];
@@ -150,13 +150,13 @@
     selected = 0,
     timer = 0;
   const pages = {
+    film: '成片展示',
     demo: '画布基础',
     editing: '剪映实操',
     download: '下载 WLai',
     'share-card': '官网推广码',
     faq: '常见问题',
     workflow: '新功能',
-    film: '成片展示',
   };
   const originalTitle = document.title;
   const titles = ['top', 'shop', 'films', 'publishing'];
@@ -168,8 +168,8 @@
         .map(({ title, duration }, i) =>
           button(
             'reel:' + i,
-            `<div class="w-poster">${poster(i)}<span class="w-circle">${play}</span><span class="w-time">${duration}</span></div>
-           <h3>${title}</h3>`,
+            `<span class="w-poster">${poster(i)}<span class="w-circle">${play}</span><span class="w-time">${duration}</span></span>
+           <span class="w-movie-title" role="heading" aria-level="3">${title}</span>`,
             'w-movie',
             `aria-label="播放${title}，${duration}"`
           )
@@ -244,14 +244,16 @@
     column.hidden = section === 0;
     if (section === 3) {
       column.textContent = '';
-      column.appendChild(publishingGuide);
+      column.appendChild(publishingGuide());
       return;
     }
     if (section === 2 && !appleMobile && location.protocol !== 'file:') loadHls().catch(() => {});
     column.innerHTML = section ? [null, shop, movies][section]() : '';
     const ad = column.querySelector('video');
     if (ad) openVideo(ad, true, {
-      mp4: 'assets/太火爆了.mp4?v=2', lite: 'assets/shop-lite.mp4', webm: 'assets/shop.webm',
+      mp4: 'assets/shop-full.mp4?v=2',
+      lite: 'assets/shop-lite.mp4',
+      webm: 'assets/shop.webm',
     });
   }
 
@@ -262,7 +264,7 @@
       video('WLai 初级教程', base + 'camera') +
       `<div class="w-stepinfo" aria-live="polite"><b></b><p></p></div>
         <div class="w-chapters">${chapter.map(([t, name], i) => button('seek:' + i, `<small>${timestamp(t)}</small>${name}`)).join('')}</div>
-        <div class="w-row"><a class="w-link" data-do="learn:1" href="#editing">剪映实操${icon('arrow-right')}</a><a class="w-mild" href="#films">${play}看成片</a></div>`
+        <div class="w-row"><a class="w-link" href="#editing">剪映实操${icon('arrow-right')}</a><a class="w-mild" href="#films">${play}看成片</a></div>`
     );
   }
 
@@ -283,7 +285,7 @@
        <div class="w-barline" style="width:${(step + 1) * 20}%"></div></div>
        <div class="w-stepinfo" aria-live="polite"><b>第 ${step + 1} 步</b><p>${item[2]}</p></div>
        <div class="w-chapters">${capCut.map(([title], i) => button('step:' + i, `<small>0${i + 1}</small>${title}`, '', pressed(step === i))).join('')}</div>
-       <div class="w-row"><a class="w-link" data-do="learn:0" href="#demo">画布基础${icon('arrow-right')}</a><a class="w-mild" href="#films">${play}看成片</a></div>`;
+       <div class="w-row"><a class="w-link" href="#demo">画布基础${icon('arrow-right')}</a><a class="w-mild" href="#films">${play}看成片</a></div>`;
   }
 
   function stopSteps() {
@@ -315,7 +317,11 @@
       while (j > 0 && chapter[j][0] > v.currentTime + 0.04) j--;
       markChapter(j);
     });
-    openVideo(v, playNow, { mp4: path + '.mp4', lite: path + '-lite.mp4', webm: path + '.webm' });
+    openVideo(v, playNow, {
+      mp4: path + '.mp4',
+      lite: path + '-lite.mp4',
+      webm: path + '.webm',
+    });
   }
 
   function openFilm(playNow) {
@@ -326,7 +332,11 @@
     v.addEventListener('playing', () => watchBox.classList.add('w-playing'));
     v.addEventListener('pause', () => watchBox.classList.remove('w-playing'));
     const path = filmPath(selected);
-    openVideo(v, playNow, { playlist: path + 'index.m3u8', mp4: path + 'film.mp4', webm: path + 'film.webm' });
+    openVideo(v, playNow, {
+      playlist: path + 'index.m3u8',
+      mp4: path + 'film.mp4',
+      webm: path + 'film.webm',
+    });
   }
 
   let playback = null;
@@ -779,6 +789,39 @@
       loadHls().catch(() => {});
     }
   }, { passive: true });
+
+  // 在下载页标出与当前设备匹配的安装包；手机访问时提示改用电脑下载。
+  function setupDownload() {
+    const hint = get('#dl-mobile-note');
+    const ua = navigator.userAgent || '';
+    const iPad = /Macintosh/i.test(ua) && navigator.maxTouchPoints > 1;
+    const mobile = iPad || /Android|iPhone|iPad|iPod|Mobile/i.test(ua) ||
+      Boolean(navigator.userAgentData && navigator.userAgentData.mobile);
+    if (mobile) {
+      if (hint) hint.hidden = false;
+      return;
+    }
+    const mark = (os) => {
+      const card = get('.dl[data-os="' + os + '"]');
+      if (!card || card.classList.contains('is-recommended')) return;
+      card.classList.add('is-recommended');
+      const badge = document.createElement('span');
+      badge.className = 'dl-badge';
+      badge.textContent = '推荐当前设备';
+      card.prepend(badge);
+    };
+    const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+    if (/^Win/i.test(platform) || /Windows/i.test(ua)) {
+      mark('win');
+    } else if (/mac/i.test(platform) || /Mac/i.test(ua)) {
+      if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+        navigator.userAgentData.getHighEntropyValues(['architecture']).then((data) => {
+          mark(/arm/i.test(data.architecture || '') ? 'mac-arm' : 'mac-x64');
+        }).catch(() => {});
+      }
+    }
+  }
+  setupDownload();
 
   var shareCopy = document.getElementById('share-copy');
   var shareNative = document.getElementById('share-native');

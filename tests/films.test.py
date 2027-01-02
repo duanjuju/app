@@ -71,7 +71,7 @@ assert "WLAI_MEDIA_BASE" in app and "WLAI_MEDIA_BASES" in app and "WLAI_MEDIA_BA
 mirrors = re.findall(r"'(https://[^']+)'", config)
 assert len(mirrors) >= 3 and all("duanjuju/app" in mirror for mirror in mirrors), mirrors
 assert sorted(films.rglob("*.mp4")) == [films / f"{n:02d}/film.mp4" for n in range(1, len(cards) + 1)]
-for source in (assets / "太火爆了.mp4", assets / "tutorial.mp4", assets / "cinema/demo.mp4"):
+for source in (assets / "shop-full.mp4", assets / "tutorial.mp4", assets / "cinema/demo.mp4"):
     check_faststart(source)
 for name in ("shop", "tutorial", "cinema/demo"):
     check_faststart(assets / f"{name}-lite.mp4")

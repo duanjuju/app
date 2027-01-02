@@ -12,15 +12,68 @@
 <meta property="og:description" content="从剧本分镜到配乐，在一张画布上完成。按集选镜头，跨场复用角色造型，对着画面挑配乐。">
 <meta property="og:url" content="https://duanjuju.github.io/app/">
 <meta property="og:image" content="https://duanjuju.github.io/app/assets/wlai-share-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="含 WLai 官网网址与二维码的分享卡片">
+<meta property="og:site_name" content="WLai">
+<meta property="og:locale" content="zh_CN">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="WLai｜AI 视频导演工作台">
+<meta name="twitter:description" content="从剧本分镜到配乐，在一张画布上完成。按集选镜头，跨场复用角色造型，对着画面挑配乐。">
+<meta name="twitter:image" content="https://duanjuju.github.io/app/assets/wlai-share-card.png">
 <link rel="icon" href="assets/wlai-mark.png">
-<link rel="stylesheet" href="assets/style.css?v=playback-2">
-<link rel="stylesheet" href="assets/shop.css?v=playback-2">
-<link rel="stylesheet" href="assets/publishing.css?v=1">
-<link rel="preload" href="assets/cinema/ai-cinema.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="assets/style.css?v=opt-1">
+<link rel="stylesheet" href="assets/shop.css?v=opt-1">
+<link rel="stylesheet" href="assets/publishing.css?v=opt-1">
+<link rel="preload" href="assets/cinema/ai-cinema.webp" as="image" fetchpriority="high" imagesrcset="assets/cinema/ai-cinema-m.webp 1069w, assets/cinema/ai-cinema.webp 2138w" imagesizes="(max-width: 700px) 70vw, 100vw">
 <script defer src="assets/media-config.js?v=2"></script>
-<script defer src="assets/publishing.js?v=1"></script>
-<script defer src="assets/app.js?v=playback-4"></script>
+<script defer src="assets/publishing.js?v=opt-1"></script>
+<script defer src="assets/app.js?v=playback-5"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "WLai",
+      "alternateName": "WLai AI 视频导演工作台",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Windows, macOS",
+      "softwareVersion": "1.0.0",
+      "inLanguage": "zh-CN",
+      "description": "用 WLai 按场整理剧本、按集生成分镜，关联角色造型和道具，对着画面试听配乐。支持带货视频、音频剪辑与字幕校对。",
+      "url": "https://duanjuju.github.io/app/",
+      "image": "https://duanjuju.github.io/app/assets/wlai-share-card.png",
+      "downloadUrl": "https://github.com/duanjuju/app/releases/tag/v1.0.0"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Mac 应该下载哪个版本？",
+          "acceptedAnswer": { "@type": "Answer", "text": "在苹果菜单中打开「关于本机」。显示 Apple 芯片时选择 Apple Silicon，显示 Intel 处理器时选择 Intel。" }
+        },
+        {
+          "@type": "Question",
+          "name": "素材保存在哪里？",
+          "acceptedAnswer": { "@type": "Answer", "text": "项目和素材保存在本地。使用在线模型时，生成所需的内容会发送到你配置的模型服务。" }
+        },
+        {
+          "@type": "Question",
+          "name": "如何确认下载文件完整？",
+          "acceptedAnswer": { "@type": "Answer", "text": "在 macOS 使用 shasum -a 256 文件名，在 Windows 使用 Get-FileHash 文件名 -Algorithm SHA256，与 SHA-256 清单中同名文件的校验值比对。" }
+        },
+        {
+          "@type": "Question",
+          "name": "在哪里反馈问题？",
+          "acceptedAnswer": { "@type": "Answer", "text": "可在 GitHub Issues 提交问题，并注明系统、版本和复现步骤。" }
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body id="top">
 <main id="wlai-cinema">
@@ -30,17 +83,17 @@
         <header class="w-header">
           <a href="#top" class="w-logo" aria-label="WLai 首页"><img src="assets/wlai-mark.png" alt="">WLai<span>AI 视频导演工作台</span></a>
           <div class="w-tools">
-            <a href="#share-card" class="w-share" data-do="share"><svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-qr-code"></use></svg>推广码</a>
-            <a href="#download" class="w-dl" data-do="download"><svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-download"></use></svg>下载 WLai</a>
+            <a href="#share-card" class="w-share"><svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-qr-code"></use></svg>推广码</a>
+            <a href="#download" class="w-dl"><svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-download"></use></svg>下载 WLai</a>
           </div>
         </header>
-        <img src="assets/cinema/ai-cinema.webp" class="w-cinema" alt="" fetchpriority="high">
+        <img src="assets/cinema/ai-cinema.webp" srcset="assets/cinema/ai-cinema-m.webp 1069w, assets/cinema/ai-cinema.webp 2138w" sizes="(max-width: 700px) 70vw, 100vw" width="2138" height="735" class="w-cinema" alt="" fetchpriority="high">
         <div class="w-hero">
           <div>
             <h1>一张画布<br><span>拍出你的短剧</span></h1>
             <p><span>跟着短剧实例，</span><span>学分镜、做视频。</span></p>
             <div class="w-actions">
-              <a href="#demo" data-do="learn:0" class="w-go"><span class="w-play" aria-hidden="true"></span>看初级教程</a>
+              <a href="#demo" class="w-go"><span class="w-play" aria-hidden="true"></span>看初级教程</a>
               <a href="#films" class="w-alt">看成片<svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-arrow-up-right"></use></svg></a>
             </div>
           </div>
@@ -54,8 +107,8 @@
           <button type="button" data-do="tab:3" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="assets/cinema/icons.svg#i-globe-2"></use></svg>发布收益</button>
         </nav>
         <section class="w-two w-pad" aria-label="入门视频教程" id="lessons">
-          <a class="w-course" data-do="learn:0" href="#demo">
-            <div class="w-lesson-bg"><img src="assets/cinema/camera.webp" alt=""></div>
+          <a class="w-course" href="#demo">
+            <div class="w-lesson-bg"><img src="assets/cinema/camera.webp" width="1280" height="640" alt=""></div>
             <div class="w-lesson-info">
               <div class="w-lesson-number"><b>01</b><span></span>WLai</div>
               <h3>画布基础</h3>
@@ -63,8 +116,8 @@
               <div class="w-lesson-watch"><i><span class="w-play" aria-hidden="true"></span></i>初级教程 · 08:37</div>
             </div>
           </a>
-          <a class="w-course" data-do="learn:1" href="#editing">
-            <div class="w-lesson-bg"><img src="assets/cinema/film.webp" alt=""></div>
+          <a class="w-course" href="#editing">
+            <div class="w-lesson-bg"><img src="assets/cinema/film.webp" width="1280" height="640" alt=""></div>
             <div class="w-lesson-info">
               <div class="w-lesson-number"><b>02</b><span></span>剪映</div>
               <h3>剪映实操</h3>
@@ -118,7 +171,8 @@
         </div>
         <div id="player" class="w-space" hidden></div>
         <section class="page-section" id="download">
-    <h2><span id="ver">v1.0.0</span></h2>
+    <h2><span class="sr-only">下载 WLai </span><span id="ver">v1.0.0</span></h2>
+    <p class="note dl-mobile-note" id="dl-mobile-note" hidden>检测到你在手机上访问。WLai 是桌面端应用，请在 Windows 或 macOS 电脑上打开本页下载。</p>
     <div class="grid">
       <article class="card dl" data-os="win">
         <h3>Windows x64</h3><p><code>WLai-win-x64-v1.0.0.exe</code></p>
@@ -230,5 +284,13 @@
     </div>
   </div>
 </main>
+<noscript>
+  <section style="max-width:760px;margin:0 auto;padding:20px;background:#040a16;color:#f5f9ff;font:15px/1.8 'PingFang SC','Microsoft YaHei',system-ui,sans-serif">
+    <h2 style="margin:0 0 10px;font-size:20px">WLai v1.0.0 下载</h2>
+    <p style="margin:0 0 8px">当前浏览器未启用 JavaScript，页面交互和视频播放不可用。你可以前往发布页下载 Windows 与 macOS 安装包：</p>
+    <p style="margin:0 0 8px"><a href="https://github.com/duanjuju/app/releases/tag/v1.0.0" style="color:#8ddfff">打开 WLai v1.0.0 发布页</a> · <a href="https://github.com/duanjuju/app/releases" style="color:#8ddfff">全部版本</a> · <a href="https://github.com/duanjuju/app" style="color:#8ddfff">GitHub 仓库</a></p>
+    <p style="margin:0;color:#a9bbd5">安装包和校验值由 GitHub 提供；反馈问题请前往 GitHub Issues。</p>
+  </section>
+</noscript>
 </body>
 </html>

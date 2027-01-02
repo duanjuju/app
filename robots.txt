@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://duanjuju.github.io/app/sitemap.xml

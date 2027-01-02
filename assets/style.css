@@ -701,7 +701,8 @@ svg.icon {
   :is(.w-course, .w-movie):hover .w-circle {
     background: #11132ac7;
   }
-  :is(.w-course, .w-movie):hover h3 {
+  :is(.w-course, .w-movie):hover h3,
+  .w-movie:hover .w-movie-title {
     color: var(--w-ink);
   }
   :is(.w-action, .w-go, .w-mild):hover {
@@ -1470,6 +1471,17 @@ svg.icon {
   font: 500 14px/1.6 system-ui;
   text-align: center;
   margin-bottom: 18px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 .grid {
   display: grid;
@@ -2515,6 +2527,7 @@ body {
   display: block;
 }
 .w-movie .w-poster {
+  display: block;
   aspect-ratio: 16/9;
   box-shadow:
     0 0 0 1px #abcaff2e,
@@ -2537,7 +2550,7 @@ body {
 .w-movie .w-poster img {
   transition: transform 0.36s ease-out;
 }
-.w-movie h3 {
+.w-movie .w-movie-title {
   position: absolute;
   display: flex;
   align-items: center;
@@ -2597,7 +2610,7 @@ body {
   .w-movie .w-poster:after {
     background: linear-gradient(0deg, #0206128a, transparent 52%);
   }
-  .w-movie h3 {
+  .w-movie .w-movie-title {
     position: static;
     font-size: clamp(14px, 3.85cqw, 17px);
     min-height: 0;
@@ -3307,6 +3320,34 @@ video.w-video:fullscreen {
   min-width: 0;
   padding: clamp(16px, 2.1cqw, 28px);
 }
+#download .dl.is-recommended {
+  border-color: #8cc4ffcc;
+  box-shadow:
+    0 0 0 1px #8cc4ff55,
+    0 14px 34px #1b4a9438;
+}
+.dl-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 8px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #dcecff;
+  color: #061123;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+#download .dl-mobile-note {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid #7fb8ff66;
+  border-radius: 10px;
+  background: #0e1c3399;
+  color: #d7e4f6;
+  font-size: var(--link-size);
+  text-align: left;
+}
 #download .dl p {
   font-size: clamp(13px, 1cqw, 15px);
 }
@@ -3477,5 +3518,12 @@ video.w-video:fullscreen {
   }
   #column .w-sel button {
     padding-inline: 5px;
+  }
+}
+
+/* 手机端 Hero 改用小尺寸裁切图，与 img srcset 保持同一张资源 */
+@media (max-width: 700px) {
+  .w-head:not(.w-compact):before {
+    background-image: url('cinema/ai-cinema-m.webp');
   }
 }
