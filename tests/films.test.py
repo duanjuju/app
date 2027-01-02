@@ -88,8 +88,11 @@ for number, (title, minute, second) in enumerate(cards, start=1):
     durations = [float(line[8:].split(",")[0]) for line in lines if line.startswith("#EXTINF:")]
     parts = [line for line in lines if line and not line.startswith("#")]
     target_duration = int(next(line.split(":", 1)[1] for line in lines if line.startswith("#EXT-X-TARGETDURATION:")))
-    assert target_duration >= int(max(durations) + 0.5), title
-    assert len(parts) == len(durations) > 1
+    assert target_duration == 3, title
+    assert len(parts) == len(durations) > 2
+    assert durations[:2] == [1.5, 1.5], title
+    assert all(duration == 3 for duration in durations[2:-1]), title
+    assert 0 < durations[-1] <= 3, title
     assert 0 <= sum(durations) - (int(minute) * 60 + int(second)) < 1, title
     assert sorted(file.name for file in directory.glob("*.ts")) == parts
     check_faststart(directory / "film.mp4")

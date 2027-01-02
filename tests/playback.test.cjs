@@ -14,6 +14,8 @@ const files = serve(path.resolve(__dirname, '..'), {
 });
 const requests = [];
 const held = new Set();
+// The first two segments cover 0-3s, so the 82s seek lands in segment 28 (81-84s).
+const seekSegment = '/assets/films/01/part-028.ts';
 let fail = false;
 const server = http.createServer((req, res) => {
   const url = req.url.split('?')[0];
@@ -27,7 +29,7 @@ const server = http.createServer((req, res) => {
     requests.push(url);
     if (fail) return res.writeHead(404).end();
     // Deliberately leave one seek and one initial playlist outstanding.
-    if (url.endsWith('/01/part-013.ts') || url.endsWith('/02/index.m3u8')) return;
+    if (url.endsWith(seekSegment) || url.endsWith('/02/index.m3u8')) return;
   }
   files(req, res, () => res.writeHead(404).end());
 });
@@ -179,7 +181,7 @@ async function run() {
     assert.ok(!requests.some(url => /\.(mp4|webm)$/.test(url)));
     await page.locator('video').evaluate(v => { v.currentTime = 82; });
     await expectPlayback('01/film.mp4', 82.1, 28000);
-    assert.ok(requests.includes('/assets/films/01/part-013.ts'));
+    assert.ok(requests.includes(seekSegment));
     assert.ok(!requests.some(url => url.endsWith('.webm')));
 
     await click('reel:1');
