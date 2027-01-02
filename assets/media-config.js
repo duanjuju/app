@@ -3,7 +3,8 @@
  *
  * 默认先尝试本站，再按 WLAI_MEDIA_BASES 的顺序尝试备用镜像。
  * 配置 WLAI_MEDIA_BASE 后优先使用自建 CDN，但 iPhone/iPad 成片仍优先本站。
- * 起播 8 秒、播放中 12 秒无进展时自动切换，连续 24 秒无进展时提供重试。
+ * 直接换片优先沿用已播通的线路，3 秒无数据时提前尝试备选。
+ * 常规起播 8 秒、播放中 12 秒无进展时自动切换，连续 24 秒无进展时提供重试。
  *
  * 每个地址都是「前缀 + 原文件路径」，例如：
  *   前缀：https://gh-proxy.com/https://raw.githubusercontent.com/duanjuju/app/main

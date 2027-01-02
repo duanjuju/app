@@ -18,7 +18,7 @@
     return [...new Set([...read(window.WLAI_MEDIA_BASE), '', ...read(window.WLAI_MEDIA_BASES)])];
   })();
   let hlsPromise = null;
-  const playbackLimits = { script: 3500, help: 4000, startup: 8000, buffering: 12000, total: 24000 };
+  const playbackLimits = { script: 3500, switchData: 3000, help: 4000, startup: 8000, buffering: 12000, total: 24000 };
   function loadHls() {
     if (window.Hls) return Promise.resolve(window.Hls);
     if (!hlsPromise) {
@@ -325,7 +325,7 @@
     });
   }
 
-  function openFilm(playNow) {
+  function openFilm(playNow, previousRoute) {
     player.innerHTML = watch();
     const v = player.querySelector('video');
     const watchBox = v.closest('.w-watch');
@@ -337,7 +337,7 @@
       playlist: path + 'index.m3u8?v=' + filmVersion,
       mp4: path + 'film.mp4',
       webm: path + 'film.webm',
-    });
+    }, previousRoute);
   }
 
   let playback = null;
@@ -347,27 +347,34 @@
     playback = null;
   }
 
-  function openVideo(v, playNow, { playlist, mp4, lite, webm }) {
+  function openVideo(v, playNow, paths, previousRoute) {
+    const { playlist, mp4, lite } = paths;
     const message = v.nextElementSibling;
     const nativeHls = v.canPlayType('application/vnd.apple.mpegurl') || v.canPlayType('application/x-mpegURL');
     const supportsWebm = v.canPlayType('video/webm; codecs="vp8, vorbis"');
     const supportsAvc = v.canPlayType('video/mp4; codecs="avc1.4D401F, mp4a.40.2"');
-    const formats = lite ? [mp4, lite] : [mp4];
+    const formats = lite ? ['mp4', 'lite'] : ['mp4'];
     if (playlist && location.protocol !== 'file:' && (nativeHls || supportsAvc || !supportsWebm)) {
-      if (appleMobile) formats.push(playlist);
-      else formats.unshift(playlist);
+      if (appleMobile) formats.push('playlist');
+      else formats.unshift('playlist');
     }
     if (supportsWebm) {
-      if (supportsAvc || appleMobile) formats.push(webm);
-      else formats.unshift(webm);
+      if (supportsAvc || appleMobile) formats.push('webm');
+      else formats.unshift('webm');
     }
     const bases = appleMobile && playlist ? ['', ...mediaBases.filter(Boolean)] : mediaBases;
-    const sources = [];
+    const defaults = [];
     for (const base of bases) {
-      for (const path of formats) {
-        sources.push({ url: base ? base + '/' + path : path, hls: path === playlist });
-      }
+      for (const format of formats) defaults.push({ base, format });
     }
+    // Carry only a proven route across film clicks, never the old URL or playhead.
+    const preferred = previousRoute && defaults.find(({ base, format }) =>
+      base === previousRoute.base && format === previousRoute.format);
+    let sources = preferred ? [preferred, ...defaults.filter(source => source !== preferred)] : defaults;
+    let filmRoute = preferred;
+    let switching = Boolean(preferred && sources.length > 1);
+    let firstSegmentAt = 0;
+    let dataAt = 0;
     const originalLink = `<a class="w-link" href="${mp4}">打开原视频</a>`;
 
     let index = -1;
@@ -416,12 +423,16 @@
       if (remaining <= 0) return fallback(true);
       if (v.paused) return promptPlay();
       if (idle >= limit) return fallback();
-      if (idle >= playbackLimits.help && message.hidden) {
+      // Give the first segment its own response window, within the normal startup cap.
+      const waitingForData = switching && !dataAt && v.readyState < 2;
+      const quiet = switching ? now - Math.max(progressAt, firstSegmentAt, dataAt) : idle;
+      if (waitingForData && quiet >= playbackLimits.switchData) return fallback();
+      if (quiet >= playbackLimits.help && message.hidden) {
         message.innerHTML = (index + 1 < sources.length ? button('switch-video', '切换线路', 'w-link') : '') + originalLink;
         message.hidden = false;
       }
-      const next = idle < playbackLimits.help ? playbackLimits.help : limit;
-      timeout = setTimeout(checkProgress, Math.min(remaining, next - idle));
+      const next = waitingForData ? playbackLimits.switchData : playbackLimits.help;
+      timeout = setTimeout(checkProgress, Math.min(remaining, limit - idle, quiet < next ? next - quiet : Infinity));
     }
 
     function monitor() {
@@ -430,7 +441,8 @@
       progressAt = performance.now();
       if (stalledSince === null) stalledSince = progressAt;
       const remaining = playbackLimits.total - (progressAt - stalledSince);
-      timeout = setTimeout(checkProgress, Math.max(0, Math.min(playbackLimits.help, remaining)));
+      const firstCheck = switching ? playbackLimits.switchData : playbackLimits.help;
+      timeout = setTimeout(checkProgress, Math.max(0, Math.min(firstCheck, remaining)));
     }
 
     function recordProgress() {
@@ -440,6 +452,7 @@
       progressAt = performance.now();
       stalledSince = progressAt;
       advanced = true;
+      switching = false;
       message.hidden = true;
     }
 
@@ -492,6 +505,8 @@
 
     function fallback(exhausted = false) {
       if (closed || index >= sources.length) return;
+      filmRoute = null;
+      switching = false;
       if (pendingTime === null && v.currentTime > 0) pendingTime = v.currentTime;
       load(exhausted ? sources.length : index + 1);
     }
@@ -503,6 +518,12 @@
           xhrSetup(xhr, requestUrl) {
             const segment = new URL(requestUrl, location.href);
             if (!segment.pathname.endsWith('.ts')) return;
+            if (switching && hls === stream && !firstSegmentAt) {
+              firstSegmentAt = performance.now();
+              xhr.addEventListener('progress', event => {
+                if (switching && hls === stream && event.loaded > 0) dataAt = performance.now();
+              });
+            }
             segment.searchParams.set('v', filmVersion);
             xhr.open('GET', segment.href, true);
           },
@@ -525,18 +546,20 @@
 
     function load(next) {
       release();
-      while (skipHls && sources[next] && sources[next].hls) next++;
+      while (skipHls && sources[next] && sources[next].format === 'playlist') next++;
       index = next;
       advanced = false;
       if (index >= sources.length) {
         wantsPlay = false;
         stalledSince = null;
         skipHls = false;
+        sources = defaults;
         message.innerHTML = '视频加载失败' + button('retry', '重试', 'w-link') + originalLink;
         message.hidden = false;
         return;
       }
-      const { url, hls } = sources[index];
+      const { base, format } = sources[index];
+      const url = base ? base + '/' + paths[format] : paths[format];
       message.hidden = true;
       const current = attempt;
       function direct() {
@@ -544,7 +567,7 @@
         if (wantsPlay) start();
       }
       // Keep native playback synchronous with the user's tap on Apple devices.
-      if (!hls || (nativeHls && (appleMobile || navigator.vendor === 'Apple Computer, Inc.' || !window.MediaSource))) {
+      if (format !== 'playlist' || (nativeHls && (appleMobile || navigator.vendor === 'Apple Computer, Inc.' || !window.MediaSource))) {
         return direct();
       }
       function useHls(lib) {
@@ -561,6 +584,12 @@
 
     v.addEventListener('loadedmetadata', seek);
     v.addEventListener('canplay', seek);
+    v.addEventListener('progress', () => {
+      if (switching && !stream && !closed) dataAt = performance.now();
+    });
+    v.addEventListener('playing', () => {
+      if (playlist && !closed && !v.paused && v.readyState >= 2) filmRoute = sources[index];
+    });
     v.addEventListener('error', () => fallback());
     v.addEventListener('play', () => {
       if (closed || v.paused || index >= sources.length) return;
@@ -584,6 +613,7 @@
     document.addEventListener('visibilitychange', onVisibilityChange);
     playback = {
       start,
+      get filmRoute() { return filmRoute; },
       switchSource() {
         stalledSince = null;
         wantsPlay = true;
@@ -592,6 +622,7 @@
       close() {
         closed = true;
         document.removeEventListener('visibilitychange', onVisibilityChange);
+        v.pause();
         release();
       },
     };
@@ -625,6 +656,7 @@
   function route(playNow = false) {
     closeContact();
     stopSteps();
+    const previousRoute = playNow && playback && playback.filmRoute;
     closeVideo();
     player.textContent = '';
     const hash = location.hash.slice(1);
@@ -664,7 +696,7 @@
     if (page === 'film') {
       selected = Number(reel[1]) - 1;
       document.title = films[selected].title + ' · WLai';
-      openFilm(playNow);
+      openFilm(playNow, previousRoute);
     } else if (page === 'demo') {
       chapter = complete;
       player.innerHTML = tutorial();

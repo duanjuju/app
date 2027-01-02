@@ -1,5 +1,6 @@
 // Optional browser check: node tests/playback.test.cjs (requires playwright, serve-static and Chrome).
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -14,6 +15,7 @@ const files = serve(path.resolve(__dirname, '..'), {
 });
 const requests = [];
 const held = new Set();
+let slowSegment = null;
 // The first two segments cover 0-3s, so the 82s seek lands in segment 28 (81-84s).
 const seekSegment = '/assets/films/01/part-028.ts';
 let fail = false;
@@ -24,11 +26,18 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/javascript' });
     return res.end('window.WLAI_MEDIA_BASES = [location.origin + "/mirror"];');
   }
-  if (held.has(url)) return;
   if (/\.(m3u8|ts|mp4|webm)$/.test(url)) {
     requests.push(url);
     if (fail) return res.writeHead(404).end();
     if (url.endsWith(seekSegment)) return;
+  }
+  if (held.has(url)) return;
+  if (url === slowSegment) {
+    const data = fs.readFileSync(path.join(__dirname, '..', url));
+    res.writeHead(200, { 'Content-Type': 'video/mp2t', 'Content-Length': data.length });
+    res.write(data.subarray(0, 32000));
+    setTimeout(() => res.write(data.subarray(32000, 64000)), 2100);
+    return setTimeout(() => res.end(data.subarray(64000)), 4500);
   }
   files(req, res, () => res.writeHead(404).end());
 });
@@ -92,6 +101,48 @@ async function compatibility(browser, site, errors) {
     assert.ok(!urls.some(url => url.startsWith('/mirror/')));
     await page.close();
   }
+
+  // Switch on the first decoded frames while the previous film is still downloading.
+  const secondSegment = '/assets/films/02/part-000.ts';
+  const secondMp4 = '/assets/films/02/film.mp4';
+  held.add('/assets/films/01/part-001.ts');
+  held.add(secondSegment);
+  const fast = await open(android);
+  await playing(fast.page, 'blob:', 0);
+  const first = await fast.page.locator('video').elementHandle();
+  await fast.page.locator('[data-do="next"]').tap();
+  await playing(fast.page, secondMp4, 0.2, 5500);
+  assert.ok(fast.urls.includes(secondSegment));
+  assert.ok(await first.evaluate(v => v.paused && !v.isConnected && !v.hasAttribute('src')));
+  assert.equal(await fast.page.locator('.w-retry').textContent(), '');
+
+  // An intermediate click with a pending download must not take over the last selection.
+  const pending = '/assets/films/03/film.mp4';
+  held.add(pending);
+  await Promise.all([
+    fast.page.waitForRequest(req => new URL(req.url()).pathname === pending),
+    fast.page.locator('[data-do="reel:2"]').tap(),
+  ]);
+  const third = await fast.page.locator('video').elementHandle();
+  await fast.page.locator('[data-do="next"]').tap();
+  await playing(fast.page, '/04/film.mp4', 4.2);
+  assert.ok(await third.evaluate(v => v.paused && !v.isConnected && !v.hasAttribute('src')));
+  assert.ok(!fast.urls.some(url => /\/films\/0[34]\/index\.m3u8$/.test(url)));
+  assert.ok(await fast.page.locator('.w-retry').isHidden());
+  await fast.page.close();
+  held.clear();
+
+  // A first fragment arriving in chunks is slow, not dead, even after four seconds.
+  slowSegment = secondSegment;
+  const slow = await open(android);
+  await playing(slow.page, 'blob:');
+  await slow.page.locator('[data-do="reel:1"]').tap();
+  await playing(slow.page, 'blob:');
+  assert.ok(slow.urls.includes(secondSegment) && !slow.urls.includes(secondMp4));
+  assert.equal(await slow.page.locator('.w-retry').textContent(), '');
+  await slow.page.close();
+  slowSegment = null;
+  console.log('Immediate switch, unresponsive segment, rapid switches and slow transfer passed.');
 
   // This browser needs hls.js, but the script connection never completes.
   held.add(hlsScript);
@@ -200,6 +251,17 @@ async function run() {
 
     held.add('/assets/films/02/index.m3u8');
     await click('reel:1');
+    await expectPlayback('02/film.mp4', 0.2, 3000);
+    assert.ok(!requests.includes('/assets/films/02/index.m3u8'));
+    assert.ok(await page.locator('video').evaluate(v => v.currentTime < 3));
+    await page.locator('.w-back a').first().tap();
+    requests.length = 0;
+    await click('reel:0');
+    await expectPlayback('blob:');
+    await Promise.all([
+      page.waitForRequest(req => req.url().includes('/02/index.m3u8')),
+      click('reel:1'),
+    ]);
     await page.locator('video').evaluate(v => v.pause());
     await page.waitForTimeout(12500);
     assert.ok(!requests.includes('/assets/films/02/film.mp4'));
@@ -214,6 +276,7 @@ async function run() {
     fail = true;
     await click('reel:3');
     await page.waitForSelector('[data-do="retry"]');
+    assert.equal(requests.find(url => url.includes('/films/04/')), '/assets/films/04/film.webm');
     assert.ok(requests.some(url => url.startsWith('/mirror/')));
     assert.equal(await page.locator('.w-retry a').getAttribute('href'), 'assets/films/04/film.mp4');
     fail = false;
