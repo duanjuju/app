@@ -63,7 +63,13 @@ cards = re.findall(r"title: '([^']+)', duration: '(\d+):(\d+)'", app)
 assert [row[0] for row in cards] == titles
 assert not (assets / "cinema" / "drama.mp4").exists()
 assert "drama.mp4" not in html + app
-assert "hls.light.min.js" in html and (assets / "vendor/hls.js/hls.light.min.js").is_file()
+assert "hls.light.min.js" in app and (assets / "vendor/hls.js/hls.light.min.js").is_file()
+assert "hls.light.min.js" not in html
+assert "assets/media-config.js" in html and (assets / "media-config.js").is_file()
+config = (assets / "media-config.js").read_text(encoding="utf-8")
+assert "WLAI_MEDIA_BASE" in app and "WLAI_MEDIA_BASES" in app and "WLAI_MEDIA_BASES" in config
+mirrors = re.findall(r"'(https://[^']+)'", config)
+assert len(mirrors) >= 3 and all("duanjuju/app" in mirror for mirror in mirrors), mirrors
 assert sorted(films.rglob("*.mp4")) == [films / f"{n:02d}/film.mp4" for n in range(1, len(cards) + 1)]
 for source in (assets / "太火爆了.mp4", assets / "tutorial.mp4", assets / "cinema/demo.mp4"):
     check_faststart(source)

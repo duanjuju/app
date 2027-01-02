@@ -7,6 +7,44 @@
     details = get('#details'),
     player = get('#player');
   const base = 'assets/cinema/';
+  const appleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    ((navigator.platform === 'MacIntel' || /Macintosh/i.test(navigator.userAgent)) && navigator.maxTouchPoints > 1);
+  // Keep the site ahead of public mirrors, even when a private CDN is configured.
+  const mediaBases = (() => {
+    if (location.protocol === 'file:') return [''];
+    const read = (value) => (Array.isArray(value) ? value : [value])
+      .map((item) => (typeof item === 'string' ? item.trim().replace(/\/+$/, '') : ''))
+      .filter((item) => /^https?:\/\//i.test(item));
+    return [...new Set([...read(window.WLAI_MEDIA_BASE), '', ...read(window.WLAI_MEDIA_BASES)])];
+  })();
+  let hlsPromise = null;
+  const playbackLimits = { script: 3500, help: 4000, startup: 8000, buffering: 12000, total: 24000 };
+  function loadHls() {
+    if (window.Hls) return Promise.resolve(window.Hls);
+    if (!hlsPromise) {
+      hlsPromise = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'assets/vendor/hls.js/hls.light.min.js?v=1.6.16';
+        script.async = true;
+        const deadline = setTimeout(failed, playbackLimits.script);
+        function failed() {
+          clearTimeout(deadline);
+          script.onload = script.onerror = null;
+          script.remove();
+          hlsPromise = null;
+          reject(new Error('Hls failed to load'));
+        }
+        script.onerror = failed;
+        script.onload = () => {
+          if (!window.Hls) return failed();
+          clearTimeout(deadline);
+          resolve(window.Hls);
+        };
+        document.head.appendChild(script);
+      });
+    }
+    return hlsPromise;
+  }
   const films = [
     { title: '冰上打手', duration: '01:44' },
     { title: '棒球', duration: '02:12' },
@@ -27,7 +65,7 @@
   const selectors = (data, index, action) =>
     `<div class="w-sel">${data.map((item, i) => button(action + ':' + i, item, '', pressed(i === index))).join('')}</div>`;
   const video = (label, poster, ad = false) =>
-    `<video ${ad ? 'data-src="ad"' : 'class="w-video"'} controls playsinline webkit-playsinline x5-playsinline preload="metadata" aria-label="${label}" poster="${poster}.webp"></video>
+    `<video ${ad ? 'data-src="ad"' : 'class="w-video"'} controls playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5" x5-video-player-fullscreen="false" preload="metadata" aria-label="${label}" poster="${poster}.webp"></video>
      <div class="w-retry" role="status" hidden></div>`;
   const two = (n) => (n < 10 ? '0' : '') + n;
   const timestamp = (t) => two(Math.floor(t / 60)) + ':' + two(Math.floor(t % 60));
@@ -209,6 +247,7 @@
       column.appendChild(publishingGuide);
       return;
     }
+    if (section === 2 && !appleMobile && location.protocol !== 'file:') loadHls().catch(() => {});
     column.innerHTML = section ? [null, shop, movies][section]() : '';
     const ad = column.querySelector('video');
     if (ad) openVideo(ad, true, {
@@ -299,52 +338,112 @@
 
   function openVideo(v, playNow, { playlist, mp4, lite, webm }) {
     const message = v.nextElementSibling;
+    const nativeHls = v.canPlayType('application/vnd.apple.mpegurl') || v.canPlayType('application/x-mpegURL');
     const supportsWebm = v.canPlayType('video/webm; codecs="vp8, vorbis"');
     const supportsAvc = v.canPlayType('video/mp4; codecs="avc1.4D401F, mp4a.40.2"');
-    const sources = [mp4];
-    if (lite) sources.push(lite);
-    if (supportsWebm) {
-      if (supportsAvc) sources.push(webm);
-      else sources.unshift(webm);
+    const formats = lite ? [mp4, lite] : [mp4];
+    if (playlist && location.protocol !== 'file:' && (nativeHls || supportsAvc || !supportsWebm)) {
+      if (appleMobile) formats.push(playlist);
+      else formats.unshift(playlist);
     }
-    // Local files can play directly even when the browser blocks HLS playlist requests.
-    if (playlist && location.protocol !== 'file:' && (supportsAvc || !supportsWebm)) sources.unshift(playlist);
+    if (supportsWebm) {
+      if (supportsAvc || appleMobile) formats.push(webm);
+      else formats.unshift(webm);
+    }
+    const bases = appleMobile && playlist ? ['', ...mediaBases.filter(Boolean)] : mediaBases;
+    const sources = [];
+    for (const base of bases) {
+      for (const path of formats) {
+        sources.push({ url: base ? base + '/' + path : path, hls: path === playlist });
+      }
+    }
+    const originalLink = `<a class="w-link" href="${mp4}">打开原视频</a>`;
 
     let index = -1;
     let stream = null;
     let wantsPlay = playNow;
     let pendingTime = null;
-    let timeout;
+    let timeout = null;
+    let progressTime = 0;
+    let progressAt = 0;
+    let stalledSince = null;
+    let advanced = false;
+    let skipHls = false;
     let attempt = 0;
     let closed = false;
 
+    function stopMonitoring() {
+      clearTimeout(timeout);
+      timeout = null;
+    }
+
     function release() {
       attempt++;
-      clearTimeout(timeout);
+      stopMonitoring();
       if (stream) {
         const oldStream = stream;
         stream = null;
         oldStream.destroy();
       }
+      // Cancel a pending range request before waiting for another source or a retry.
+      if (v.hasAttribute('src')) {
+        v.removeAttribute('src');
+        v.load();
+      }
     }
 
-    // Some WebViews accept a source but stop delivering frames without an error.
+    function shouldMonitor() {
+      return !closed && index < sources.length && wantsPlay && !document.hidden && !v.ended;
+    }
+
+    function checkProgress() {
+      if (!shouldMonitor()) return stopMonitoring();
+      const now = performance.now();
+      const idle = now - progressAt;
+      const remaining = playbackLimits.total - (now - stalledSince);
+      const limit = advanced ? playbackLimits.buffering : playbackLimits.startup;
+      if (remaining <= 0) return fallback(true);
+      if (v.paused) return promptPlay();
+      if (idle >= limit) return fallback();
+      if (idle >= playbackLimits.help && message.hidden) {
+        message.innerHTML = (index + 1 < sources.length ? button('switch-video', '切换线路', 'w-link') : '') + originalLink;
+        message.hidden = false;
+      }
+      const next = idle < playbackLimits.help ? playbackLimits.help : limit;
+      timeout = setTimeout(checkProgress, Math.min(remaining, next - idle));
+    }
+
     function monitor() {
-      clearTimeout(timeout);
-      if (closed || !wantsPlay || document.hidden || v.ended) return;
-      const time = v.currentTime;
-      timeout = setTimeout(() => {
-        if (closed || !wantsPlay || document.hidden || v.ended) return;
-        if (v.paused) promptPlay();
-        else if (v.currentTime === time) fallback();
-        else monitor();
-      }, 12000);
+      if (timeout !== null || !shouldMonitor()) return;
+      progressTime = v.currentTime;
+      progressAt = performance.now();
+      if (stalledSince === null) stalledSince = progressAt;
+      const remaining = playbackLimits.total - (progressAt - stalledSince);
+      timeout = setTimeout(checkProgress, Math.max(0, Math.min(playbackLimits.help, remaining)));
+    }
+
+    function recordProgress() {
+      // Buffering events and seeks alone do not prove that playback advanced.
+      if (timeout === null || v.paused || v.seeking || v.readyState < 2 || v.currentTime <= progressTime) return;
+      progressTime = v.currentTime;
+      progressAt = performance.now();
+      stalledSince = progressAt;
+      advanced = true;
+      message.hidden = true;
+    }
+
+    function onVisibilityChange() {
+      if (document.hidden) {
+        stopMonitoring();
+        stalledSince = null;
+      } else monitor();
     }
 
     function promptPlay() {
-      clearTimeout(timeout);
+      stopMonitoring();
       wantsPlay = false;
-      message.innerHTML = button('play-video', play + '点击播放', 'w-link');
+      stalledSince = null;
+      message.innerHTML = button('play-video', play + '点击播放', 'w-link') + originalLink;
       message.hidden = false;
     }
 
@@ -380,80 +479,102 @@
       }
     }
 
-    function fallback() {
+    function fallback(exhausted = false) {
       if (closed || index >= sources.length) return;
       if (pendingTime === null && v.currentTime > 0) pendingTime = v.currentTime;
-      load(index + 1);
+      load(exhausted ? sources.length : index + 1);
+    }
+
+    function attachHls(Hls, url) {
+      try {
+        const hls = new Hls({
+          maxBufferLength: 12,
+          maxMaxBufferLength: 18,
+          maxBufferSize: 4 * 1024 * 1024,
+          backBufferLength: 12,
+        });
+        stream = hls;
+        hls.on(Hls.Events.ERROR, (_, data) => {
+          if (data.fatal && hls === stream) fallback();
+        });
+        hls.loadSource(url);
+        hls.attachMedia(v);
+      } catch (error) {
+        return fallback();
+      }
+      if (wantsPlay) start();
     }
 
     function load(next) {
       release();
+      while (skipHls && sources[next] && sources[next].hls) next++;
       index = next;
+      advanced = false;
       if (index >= sources.length) {
         wantsPlay = false;
-        v.pause();
-        message.innerHTML = '视频加载失败' + button('retry', '重试', 'w-link') +
-          `<a class="w-link" href="${mp4}">打开原视频</a>`;
+        stalledSince = null;
+        skipHls = false;
+        message.innerHTML = '视频加载失败' + button('retry', '重试', 'w-link') + originalLink;
         message.hidden = false;
         return;
       }
-      const url = sources[index];
+      const { url, hls } = sources[index];
       message.hidden = true;
-      if (url === playlist) {
-        const Hls = window.Hls;
-        const native = v.canPlayType('application/vnd.apple.mpegurl') || v.canPlayType('application/x-mpegURL');
-        try {
-          if (native && (navigator.vendor === 'Apple Computer, Inc.' || !Hls || !Hls.isSupported())) {
-            v.src = url;
-          } else if (Hls && Hls.isSupported()) {
-            const hls = new Hls({
-              maxBufferLength: 12,
-              maxMaxBufferLength: 18,
-              maxBufferSize: 4 * 1024 * 1024,
-              backBufferLength: 12,
-            });
-            stream = hls;
-            hls.on(Hls.Events.ERROR, (_, data) => {
-              if (data.fatal && hls === stream) fallback();
-            });
-            hls.loadSource(url);
-            hls.attachMedia(v);
-          } else return fallback();
-        } catch (error) {
-          return fallback();
-        }
-      } else {
+      const current = attempt;
+      function direct() {
         v.src = url;
-        v.load();
+        if (wantsPlay) start();
       }
-      if (wantsPlay && index === next) start();
+      // Keep native playback synchronous with the user's tap on Apple devices.
+      if (!hls || (nativeHls && (appleMobile || navigator.vendor === 'Apple Computer, Inc.' || !window.MediaSource))) {
+        return direct();
+      }
+      function useHls(lib) {
+        if (current !== attempt) return;
+        if (lib && lib.isSupported()) return attachHls(lib, url);
+        if (nativeHls) return direct();
+        skipHls = true;
+        fallback();
+      }
+      if (window.Hls) return useHls(window.Hls);
+      if (wantsPlay) monitor();
+      loadHls().then(useHls, () => useHls(null));
     }
 
     v.addEventListener('loadedmetadata', seek);
     v.addEventListener('canplay', seek);
-    v.addEventListener('error', fallback);
+    v.addEventListener('error', () => fallback());
     v.addEventListener('play', () => {
+      if (closed || v.paused || index >= sources.length) return;
       wantsPlay = true;
       message.hidden = true;
       monitor();
     });
-    v.addEventListener('playing', monitor);
-    v.addEventListener('waiting', monitor);
-    v.addEventListener('pause', () => {
-      if (!v.paused || v.error) return;
-      clearTimeout(timeout);
+    v.addEventListener('seeking', () => { progressTime = v.currentTime; });
+    v.addEventListener('seeked', () => { progressTime = v.currentTime; });
+    v.addEventListener('timeupdate', recordProgress);
+    function paused() {
+      if (closed || !wantsPlay || !v.paused || v.error || !v.hasAttribute('src')) return;
+      if (!advanced && !v.ended && !document.hidden) return promptPlay();
+      stopMonitoring();
+      stalledSince = null;
       wantsPlay = false;
-    });
-    document.addEventListener('visibilitychange', monitor);
+      message.hidden = true;
+    }
+    v.addEventListener('pause', paused);
+    v.addEventListener('ended', paused);
+    document.addEventListener('visibilitychange', onVisibilityChange);
     playback = {
       start,
+      switchSource() {
+        stalledSince = null;
+        wantsPlay = true;
+        fallback();
+      },
       close() {
         closed = true;
-        document.removeEventListener('visibilitychange', monitor);
+        document.removeEventListener('visibilitychange', onVisibilityChange);
         release();
-        v.pause();
-        v.removeAttribute('src');
-        v.load();
       },
     };
     load(0);
@@ -490,7 +611,8 @@
     player.textContent = '';
     const hash = location.hash.slice(1);
     const reel = /^film-([1-6])$/.exec(hash);
-    const tab = titles.indexOf(hash);
+    // 旧链接 #film 直接进入成片展示，避免落到空页面。
+    const tab = hash === 'film' ? 2 : titles.indexOf(hash);
     const subtopic = ['assets', 'storyboard', 'versions', 'changelog'].indexOf(hash) !== -1;
     const page = reel
       ? 'film'
@@ -621,6 +743,9 @@
         }
         return;
       }
+      case 'switch-video':
+        playback.switchSource();
+        return;
       case 'retry':
       case 'play-video':
         playback.start();
@@ -647,6 +772,14 @@
     else if (!details.hidden && !document.fullscreenElement) navigate(titles[section]);
   });
   window.addEventListener('hashchange', () => route());
+  // 在手机上点中成片卡片时立即开始加载 hls.js，尽量保留这次点击的播放许可。
+  document.addEventListener('pointerdown', (event) => {
+    const target = event.target;
+    if (!appleMobile && location.protocol !== 'file:' && target && target.closest && target.closest('.w-movie')) {
+      loadHls().catch(() => {});
+    }
+  }, { passive: true });
+
   var shareCopy = document.getElementById('share-copy');
   var shareNative = document.getElementById('share-native');
   var shareUrl = document.getElementById('share-url');
