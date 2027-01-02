@@ -28,8 +28,7 @@ const server = http.createServer((req, res) => {
   if (/\.(m3u8|ts|mp4|webm)$/.test(url)) {
     requests.push(url);
     if (fail) return res.writeHead(404).end();
-    // Deliberately leave one seek and one initial playlist outstanding.
-    if (url.endsWith(seekSegment) || url.endsWith('/02/index.m3u8')) return;
+    if (url.endsWith(seekSegment)) return;
   }
   files(req, res, () => res.writeHead(404).end());
 });
@@ -75,6 +74,21 @@ async function compatibility(browser, site, errors) {
     await playing(page, device === android ? 'blob:' : mp4);
     assert.equal(urls.find(url => /\.(mp4|m3u8|webm)$/.test(url)), device === android ? playlist : mp4);
     assert.equal(urls.includes(hlsScript), device === android);
+    if (device === android) {
+      const first = await page.locator('video').elementHandle();
+      const media = [];
+      page.on('request', req => {
+        const url = new URL(req.url());
+        if (/\/films\/02\/.*\.(m3u8|ts)$/.test(url.pathname)) media.push(url);
+      });
+      await page.locator('[data-do="next"]').tap();
+      await playing(page, 'blob:', 3.2);
+      assert.ok(await first.evaluate(v => v.paused && !v.isConnected && !v.hasAttribute('src')));
+      const version = media[0].searchParams.get('v');
+      assert.ok(version && media.every(url => url.searchParams.get('v') === version));
+      assert.ok(urls.includes('/assets/films/02/part-002.ts'));
+      assert.ok(!urls.some(url => /\.(mp4|webm)$/.test(url)));
+    }
     assert.ok(!urls.some(url => url.startsWith('/mirror/')));
     await page.close();
   }
@@ -116,7 +130,7 @@ async function compatibility(browser, site, errors) {
   };
   const manual = await open(iphone, nativeHls);
   await manual.page.locator('[data-do="switch-video"]').tap();
-  await manual.page.waitForFunction(() => document.querySelector('video').src.endsWith('01/index.m3u8'));
+  await manual.page.waitForFunction(() => new URL(document.querySelector('video').src, location.href).pathname.endsWith('01/index.m3u8'));
   assert.ok(!manual.urls.includes(hlsScript));
   await manual.page.locator('[data-do="next"]').tap();
   await playing(manual.page, '/02/film.mp4');
@@ -135,7 +149,7 @@ async function compatibility(browser, site, errors) {
   await hide(false);
   for (const path of [playlist, '/assets/films/01/film.webm']) {
     await page.clock.fastForward(8100);
-    assert.ok((await page.locator('video').getAttribute('src')).endsWith(path.slice(1)));
+    assert.equal(new URL(await page.locator('video').getAttribute('src'), site).pathname, path);
   }
   await page.clock.fastForward(8100);
   assert.ok(await page.locator('[data-do="retry"]').isVisible());
@@ -184,10 +198,12 @@ async function run() {
     assert.ok(requests.includes(seekSegment));
     assert.ok(!requests.some(url => url.endsWith('.webm')));
 
+    held.add('/assets/films/02/index.m3u8');
     await click('reel:1');
     await page.locator('video').evaluate(v => v.pause());
     await page.waitForTimeout(12500);
     assert.ok(!requests.includes('/assets/films/02/film.mp4'));
+    held.clear();
     await click('reel:2');
     await expectPlayback('blob:');
     await page.locator('video').evaluate(v => v.dispatchEvent(new Event('error')));
@@ -217,7 +233,7 @@ async function run() {
     const local = pathToFileURL(path.resolve(__dirname, '../index.html')).href;
     const localPlaylists = [];
     page.on('request', req => {
-      if (req.url().endsWith('.m3u8')) localPlaylists.push(req.url());
+      if (new URL(req.url()).pathname.endsWith('.m3u8')) localPlaylists.push(req.url());
     });
     await page.goto(local + '#films');
     await click('reel:0');

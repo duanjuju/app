@@ -129,6 +129,7 @@
       copy: '<p>商品口播示例 · 30 秒</p><p>在卡片左侧预览成片，检查商品细节和口播节奏。改完文案，可以再生成一版对比。</p>',
     },
   ];
+  const filmVersion = '355059f';
   const filmPath = (i) => 'assets/films/' + two(i + 1) + '/';
   const poster = (i) => `<img src="${filmPath(i)}poster.webp" width="854" height="480" alt="">`;
 
@@ -333,7 +334,7 @@
     v.addEventListener('pause', () => watchBox.classList.remove('w-playing'));
     const path = filmPath(selected);
     openVideo(v, playNow, {
-      playlist: path + 'index.m3u8',
+      playlist: path + 'index.m3u8?v=' + filmVersion,
       mp4: path + 'film.mp4',
       webm: path + 'film.webm',
     });
@@ -498,6 +499,13 @@
     function attachHls(Hls, url) {
       try {
         const hls = new Hls({
+          // Relative segment URLs do not inherit the playlist's cache version.
+          xhrSetup(xhr, requestUrl) {
+            const segment = new URL(requestUrl, location.href);
+            if (!segment.pathname.endsWith('.ts')) return;
+            segment.searchParams.set('v', filmVersion);
+            xhr.open('GET', segment.href, true);
+          },
           maxBufferLength: 12,
           maxMaxBufferLength: 18,
           maxBufferSize: 4 * 1024 * 1024,
